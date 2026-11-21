@@ -1,0 +1,756 @@
+{
+ "fps": 30,
+ "totalFrames": 1660,
+ "lines": [
+  {
+   "id": 1,
+   "scene": "s1",
+   "file": "audio/line_01.wav",
+   "start": 10,
+   "duration": 83,
+   "words": [
+    {
+     "text": "Волдеморт",
+     "start": 0,
+     "end": 15
+    },
+    {
+     "text": "дэлхийн",
+     "start": 15,
+     "end": 28
+    },
+    {
+     "text": "хамгийн",
+     "start": 28,
+     "end": 41
+    },
+    {
+     "text": "хүчтэй",
+     "start": 41,
+     "end": 52
+    },
+    {
+     "text": "савааг",
+     "start": 52,
+     "end": 63
+    },
+    {
+     "text": "атгаж",
+     "start": 63,
+     "end": 72
+    },
+    {
+     "text": "байсан.",
+     "start": 72,
+     "end": 83
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "scene": "s1",
+   "file": "audio/line_02.wav",
+   "start": 100,
+   "duration": 50,
+   "words": [
+    {
+     "text": "Гэтэл",
+     "start": 0,
+     "end": 12
+    },
+    {
+     "text": "яагаад",
+     "start": 12,
+     "end": 26
+    },
+    {
+     "text": "ялагдсан",
+     "start": 26,
+     "end": 44
+    },
+    {
+     "text": "бэ?",
+     "start": 44,
+     "end": 50
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "scene": "s2",
+   "file": "audio/line_03.wav",
+   "start": 171,
+   "duration": 82,
+   "words": [
+    {
+     "text": "Учир",
+     "start": 0,
+     "end": 11
+    },
+    {
+     "text": "нь",
+     "start": 11,
+     "end": 18
+    },
+    {
+     "text": "Elder",
+     "start": 18,
+     "end": 31
+    },
+    {
+     "text": "Wand",
+     "start": 31,
+     "end": 41
+    },
+    {
+     "text": "нэг",
+     "start": 41,
+     "end": 50
+    },
+    {
+     "text": "хачин",
+     "start": 50,
+     "end": 63
+    },
+    {
+     "text": "дүрэмтэй.",
+     "start": 63,
+     "end": 82
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "scene": "s2",
+   "file": "audio/line_04.wav",
+   "start": 259,
+   "duration": 127,
+   "words": [
+    {
+     "text": "Энэ",
+     "start": 0,
+     "end": 9
+    },
+    {
+     "text": "саваа",
+     "start": 9,
+     "end": 22
+    },
+    {
+     "text": "зөвхөн",
+     "start": 22,
+     "end": 38
+    },
+    {
+     "text": "өөрийн",
+     "start": 38,
+     "end": 53
+    },
+    {
+     "text": "эзнийг",
+     "start": 53,
+     "end": 68
+    },
+    {
+     "text": "ялсан",
+     "start": 68,
+     "end": 82
+    },
+    {
+     "text": "хүнд",
+     "start": 82,
+     "end": 93
+    },
+    {
+     "text": "л",
+     "start": 93,
+     "end": 98
+    },
+    {
+     "text": "үнэнч",
+     "start": 98,
+     "end": 111
+    },
+    {
+     "text": "байдаг.",
+     "start": 111,
+     "end": 127
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "scene": "s3",
+   "file": "audio/line_05.wav",
+   "start": 406,
+   "duration": 44,
+   "words": [
+    {
+     "text": "Анх",
+     "start": 0,
+     "end": 7
+    },
+    {
+     "text": "эзэн",
+     "start": 7,
+     "end": 14
+    },
+    {
+     "text": "нь",
+     "start": 14,
+     "end": 20
+    },
+    {
+     "text": "Дамблдор",
+     "start": 20,
+     "end": 33
+    },
+    {
+     "text": "байлаа.",
+     "start": 33,
+     "end": 44
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "scene": "s3",
+   "file": "audio/line_06.wav",
+   "start": 456,
+   "duration": 96,
+   "words": [
+    {
+     "text": "Нэг",
+     "start": 0,
+     "end": 6
+    },
+    {
+     "text": "шөнө",
+     "start": 6,
+     "end": 12
+    },
+    {
+     "text": "цамхаг",
+     "start": 12,
+     "end": 21
+    },
+    {
+     "text": "дээр",
+     "start": 21,
+     "end": 28
+    },
+    {
+     "text": "Драко",
+     "start": 28,
+     "end": 36
+    },
+    {
+     "text": "шившлэгээр",
+     "start": 36,
+     "end": 50
+    },
+    {
+     "text": "Дамблдорын",
+     "start": 50,
+     "end": 64
+    },
+    {
+     "text": "савааг",
+     "start": 64,
+     "end": 73
+    },
+    {
+     "text": "гараас",
+     "start": 73,
+     "end": 83
+    },
+    {
+     "text": "нь",
+     "start": 83,
+     "end": 87
+    },
+    {
+     "text": "унагав.",
+     "start": 87,
+     "end": 96
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "scene": "s3",
+   "file": "audio/line_07.wav",
+   "start": 559,
+   "duration": 104,
+   "words": [
+    {
+     "text": "Тэр",
+     "start": 0,
+     "end": 6
+    },
+    {
+     "text": "агшинд",
+     "start": 6,
+     "end": 17
+    },
+    {
+     "text": "савааны",
+     "start": 17,
+     "end": 29
+    },
+    {
+     "text": "шинэ",
+     "start": 29,
+     "end": 37
+    },
+    {
+     "text": "эзэн",
+     "start": 37,
+     "end": 45
+    },
+    {
+     "text": "Драко",
+     "start": 45,
+     "end": 54
+    },
+    {
+     "text": "болсон.",
+     "start": 54,
+     "end": 65
+    },
+    {
+     "text": "Өөрөө",
+     "start": 74,
+     "end": 85
+    },
+    {
+     "text": "ч",
+     "start": 85,
+     "end": 89
+    },
+    {
+     "text": "мэдээгүй!",
+     "start": 89,
+     "end": 104
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "scene": "s4",
+   "file": "audio/line_08.wav",
+   "start": 683,
+   "duration": 58,
+   "words": [
+    {
+     "text": "Дараа",
+     "start": 0,
+     "end": 11
+    },
+    {
+     "text": "нь",
+     "start": 11,
+     "end": 17
+    },
+    {
+     "text": "Снейп",
+     "start": 17,
+     "end": 28
+    },
+    {
+     "text": "Дамблдорыг",
+     "start": 28,
+     "end": 47
+    },
+    {
+     "text": "алсан.",
+     "start": 47,
+     "end": 58
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "scene": "s4",
+   "file": "audio/line_09.wav",
+   "start": 748,
+   "duration": 139,
+   "words": [
+    {
+     "text": "Гэвч",
+     "start": 0,
+     "end": 10
+    },
+    {
+     "text": "энэ",
+     "start": 10,
+     "end": 18
+    },
+    {
+     "text": "нь",
+     "start": 18,
+     "end": 24
+    },
+    {
+     "text": "урьдчилан",
+     "start": 24,
+     "end": 42
+    },
+    {
+     "text": "тохирсон",
+     "start": 42,
+     "end": 59
+    },
+    {
+     "text": "төлөвлөгөө",
+     "start": 59,
+     "end": 79
+    },
+    {
+     "text": "байсан",
+     "start": 79,
+     "end": 92
+    },
+    {
+     "text": "тул",
+     "start": 92,
+     "end": 100
+    },
+    {
+     "text": "ялалтад",
+     "start": 100,
+     "end": 115
+    },
+    {
+     "text": "тооцогдоогүй.",
+     "start": 115,
+     "end": 139
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "scene": "s5",
+   "file": "audio/line_10.wav",
+   "start": 907,
+   "duration": 125,
+   "words": [
+    {
+     "text": "Волдеморт",
+     "start": 0,
+     "end": 17
+    },
+    {
+     "text": "савааг",
+     "start": 17,
+     "end": 29
+    },
+    {
+     "text": "булшнаас",
+     "start": 29,
+     "end": 44
+    },
+    {
+     "text": "хулгайлж,",
+     "start": 44,
+     "end": 59
+    },
+    {
+     "text": "эзэн",
+     "start": 63,
+     "end": 71
+    },
+    {
+     "text": "нь",
+     "start": 71,
+     "end": 76
+    },
+    {
+     "text": "Снейп",
+     "start": 76,
+     "end": 85
+    },
+    {
+     "text": "гэж",
+     "start": 85,
+     "end": 91
+    },
+    {
+     "text": "бодоод",
+     "start": 91,
+     "end": 102
+    },
+    {
+     "text": "түүнийг",
+     "start": 102,
+     "end": 113
+    },
+    {
+     "text": "алуулав.",
+     "start": 113,
+     "end": 125
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "scene": "s5",
+   "file": "audio/line_11.wav",
+   "start": 1039,
+   "duration": 65,
+   "words": [
+    {
+     "text": "Гэвч",
+     "start": 0,
+     "end": 8
+    },
+    {
+     "text": "жинхэнэ",
+     "start": 8,
+     "end": 21
+    },
+    {
+     "text": "эзэн",
+     "start": 21,
+     "end": 29
+    },
+    {
+     "text": "нь",
+     "start": 29,
+     "end": 34
+    },
+    {
+     "text": "Драко",
+     "start": 34,
+     "end": 43
+    },
+    {
+     "text": "хэвээр",
+     "start": 43,
+     "end": 54
+    },
+    {
+     "text": "байлаа.",
+     "start": 54,
+     "end": 65
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "scene": "s6",
+   "file": "audio/line_12.wav",
+   "start": 1124,
+   "duration": 101,
+   "words": [
+    {
+     "text": "Тэгтэл",
+     "start": 0,
+     "end": 12
+    },
+    {
+     "text": "Малфойн",
+     "start": 12,
+     "end": 25
+    },
+    {
+     "text": "харшид",
+     "start": 25,
+     "end": 36
+    },
+    {
+     "text": "Харри",
+     "start": 36,
+     "end": 46
+    },
+    {
+     "text": "Дракогоос",
+     "start": 46,
+     "end": 62
+    },
+    {
+     "text": "савааг",
+     "start": 62,
+     "end": 74
+    },
+    {
+     "text": "нь",
+     "start": 74,
+     "end": 79
+    },
+    {
+     "text": "булааж",
+     "start": 79,
+     "end": 91
+    },
+    {
+     "text": "авсан.",
+     "start": 91,
+     "end": 101
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "scene": "s6",
+   "file": "audio/line_13.wav",
+   "start": 1232,
+   "duration": 76,
+   "words": [
+    {
+     "text": "Тэгэхээр",
+     "start": 0,
+     "end": 14
+    },
+    {
+     "text": "Elder",
+     "start": 14,
+     "end": 23
+    },
+    {
+     "text": "Wand-ын",
+     "start": 23,
+     "end": 34
+    },
+    {
+     "text": "жинхэнэ",
+     "start": 34,
+     "end": 46
+    },
+    {
+     "text": "эзэн…",
+     "start": 46,
+     "end": 54
+    },
+    {
+     "text": "Харри!",
+     "start": 71,
+     "end": 76
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "scene": "s7",
+   "file": "audio/line_14.wav",
+   "start": 1328,
+   "duration": 158,
+   "words": [
+    {
+     "text": "Эцсийн",
+     "start": 0,
+     "end": 13
+    },
+    {
+     "text": "тулаанд",
+     "start": 13,
+     "end": 28
+    },
+    {
+     "text": "саваа",
+     "start": 28,
+     "end": 40
+    },
+    {
+     "text": "эзнээ",
+     "start": 40,
+     "end": 51
+    },
+    {
+     "text": "алахаас",
+     "start": 51,
+     "end": 67
+    },
+    {
+     "text": "татгалзаж,",
+     "start": 67,
+     "end": 85
+    },
+    {
+     "text": "шившлэг",
+     "start": 89,
+     "end": 105
+    },
+    {
+     "text": "Волдеморт",
+     "start": 105,
+     "end": 125
+    },
+    {
+     "text": "руу",
+     "start": 125,
+     "end": 134
+    },
+    {
+     "text": "буцаж",
+     "start": 134,
+     "end": 146
+    },
+    {
+     "text": "ойсон.",
+     "start": 146,
+     "end": 158
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "scene": "s7",
+   "file": "audio/line_15.wav",
+   "start": 1493,
+   "duration": 119,
+   "words": [
+    {
+     "text": "Өөрөөр",
+     "start": 0,
+     "end": 13
+    },
+    {
+     "text": "хэлбэл",
+     "start": 13,
+     "end": 26
+    },
+    {
+     "text": "Волдемортыг",
+     "start": 26,
+     "end": 47
+    },
+    {
+     "text": "Харри",
+     "start": 47,
+     "end": 59
+    },
+    {
+     "text": "биш,",
+     "start": 59,
+     "end": 66
+    },
+    {
+     "text": "өөрийнх",
+     "start": 71,
+     "end": 85
+    },
+    {
+     "text": "нь",
+     "start": 85,
+     "end": 91
+    },
+    {
+     "text": "саваа",
+     "start": 91,
+     "end": 102
+    },
+    {
+     "text": "ялсан",
+     "start": 102,
+     "end": 113
+    },
+    {
+     "text": "юм.",
+     "start": 113,
+     "end": 119
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "hp-explainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Harry Potter explainer short (fan-made) built with Remotion",
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render ElderWand out/elder-wand.mp4",
+    "still": "remotion still ElderWand out/still.png",
+    "master": "ffmpeg -y -loglevel error -i out/elder-wand.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k elder-wand.mp4",
+    "build": "npm run render && npm run master"
+  },
+  "dependencies": {
+    "@fontsource/nunito": "5.2.7",
+    "@remotion/cli": "4.0.545",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.545"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "typescript": "5.8.3"
+  }
+}
