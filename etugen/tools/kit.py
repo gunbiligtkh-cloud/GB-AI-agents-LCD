@@ -3,12 +3,12 @@
 Өнгөний палитр зургийг оройн өнгө болгож шингээдэг тул тоглоом даяар нэг материал хүрнэ.
 Улсын өнгөөр солигдох хэсэг (хөх дээвэр, туг) оройн өнгөний alpha = 0.
 Алсын хувилбар (meshes[].extras.lod) болон цэргүүдийн байрлал (u-төрөл-байрлал) мөн эндээс гарна.
-  python3 -I tools/kit.py <@nice2dev/assets-3d-games/files хавтас> assets/kit.glb <meshopt_simplifier.js> <meshopt_decoder.js> <@netforge/asset-library-files/library/lowpoly>
+  python3 -I tools/kit.py <@nice2dev/assets-3d-games/files хавтас> assets/kit.glb <meshopt_simplifier.js> <meshopt_decoder.js> <@netforge/asset-library-files/library/lowpoly> <Kenney Space Kit GLTF хавтас>
 """
 import io, json, struct, sys, os, subprocess, colorsys
 import numpy as np
 from PIL import Image
-SRC, OUT, MO, MD, NF = sys.argv[1:6]; HERE = os.path.dirname(os.path.abspath(__file__))
+SRC, OUT, MO, MD, NF, KS = sys.argv[1:7]; HERE = os.path.dirname(os.path.abspath(__file__))
 def simplify(jobs):
     b = b''.join(struct.pack('<III', len(p), len(i), t * 3) + p.astype('<f4').tobytes() + c.astype('<f4').tobytes() + i.astype('<u4').tobytes() for p, c, i, t in jobs); o = subprocess.run(['node', HERE + '/simplify.mjs', MO], input=b, stdout=subprocess.PIPE, check=True).stdout; a = np.frombuffer(o, '<u4'); r, k = [], 0
     for _ in jobs: n = int(a[k]); r.append(a[k + 1:k + 1 + n].astype(int)); k += 1 + n
@@ -82,6 +82,16 @@ for pack, (pre, names) in L.items():
         if pack == 'kenney-city-suburban': team = (g > r * 1.35) & (g > b * 1.15) & (p[:, 1] > .25 * p[:, 1].max())
         if pack in ('kenney-city-suburban', 'kenney-city-commercial', 'kenney-city-industrial'): c = np.clip(c * [1.04, 1.02, .97], 0, 255)
         T = len(i) // 3; emit(pre + nm.replace('building-', ''), p, n, c, i, team, max(90, T // 5) if T > 280 else 0)
+# ---------- Сансрын суурин (Kenney Space Kit, CC0): материалын өнгө нь оройн өнгө болно; хамгийн урт тал 2 нэгж ----------
+KSN = '''alien astronautA astronautB barrels craft_cargoA craft_miner craft_speederA craft_speederD crater craterLarge hangar_largeA hangar_largeB hangar_roundA hangar_roundB hangar_roundGlass hangar_smallA hangar_smallB machine_barrel machine_barrelLarge machine_generator machine_generatorLarge machine_wireless
+  meteor meteor_detailed meteor_half pipe_straight pipe_corner pipe_ring platform_large platform_small gate_complex corridor corridor_cross rock rock_crystals rock_crystalsLargeA rock_crystalsLargeB rock_largeA rock_largeB rocks_smallA rocks_smallB rocket_baseA rocket_finsA rocket_fuelA rocket_sidesA rocket_topA rover satelliteDish satelliteDish_detailed satelliteDish_large structure structure_detailed turret_double turret_single monorail_trackStraight monorail_trainFront bones'''.split()
+def mats(f, M):
+    b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); return {tuple(np.round(np.clip(m['pbrMetallicRoughness'].get('baseColorFactor', [1, 1, 1])[:3], 0, 1) ** np.float64(1 / 2.2) * 255).astype(int)) for m in j.get('materials', []) if m['name'] in M}
+for nm in KSN:
+    f = f'{KS}/{nm}.glb'
+    if not os.path.exists(f): miss.append('space/' + nm); continue
+    p, n, c, i = load(f); R = mats(f, ('rock', 'rockDark', 'rockTrack') if nm.startswith(('rock_', 'rocks', 'crater', 'meteor')) or nm == 'rock' else ('metalRed',)); team = np.array([tuple(v) in R for v in np.round(c).astype(int)]); s = 2 / (p.max(0) - p.min(0)).max(); o = np.array([(p[:, 0].max() + p[:, 0].min()) / 2, p[:, 1].min(), (p[:, 2].max() + p[:, 2].min()) / 2]); T = len(i) // 3
+    emit('k-' + nm.replace('_', '-'), (p - o) * s, n, c, i, team, max(90, T // 5) if T > 400 else 0)
 # ---------- Цэргүүд: араг ясны хөдөлгөөнөөс байрлал авч царцаана ----------
 def glb(f):
     b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; return json.loads(b[20:20 + n]), b[28 + n:]
@@ -138,7 +148,7 @@ for nm, j, par, sk, IB, parts, an in prep:
 # ---------- Амьтан, мангас, хуягт техник (Quaternius, Kenney; CC0) ----------
 def cyc(a, n, i=None): return ([(i, .1)] if i else []) + [(a, k / n) for k in range(n)]
 ORG = {'tank': ('tank', [('Tank_Forward', 0)], 1100, 'Main Main_Light'), 'tankh': ('tank_heavy', [('Tank_Forward', 0)], 1100, 'Main Main_Light'), 'mech': ('mech', cyc('Walk', 4, 'Idle') + [('Shoot', .4)], 1000, ''), 'mechh': ('mech_heavy', cyc('Walk', 4, 'Idle') + [('Shoot', .4)], 1000, ''), 'dron': ('robot_flyer_gun', cyc('Idle', 2), 420, 'Material.001'), 'andr': ('robot_gunner', cyc('Run', 4, 'Idle') + [('Shoot', .3)], 520, 'Main'), 'robo': ('robot_large', cyc('Walk', 4, 'Idle') + [('Shoot', .3)], 800, 'Main'),
- 'dragon': ('dragon', cyc('Fast_Flying', 6), 1500, ''), 'wyvern': ('wyvern', cyc('Flying', 4), 700, ''), 'deer': ('deer', cyc('Walk', 4, 'Eating'), 260, ''), 'stag': ('stag', cyc('Walk', 4, 'Eating'), 300, ''), 'wolf': ('wolf', cyc('Walk', 4, 'Idle'), 260, ''), 'yeti': ('yeti', cyc('Walk', 4, 'Idle') + [('Punch', .4)], 900, ''), 'demon': ('demon', cyc('Walk', 4, 'Idle') + [('Punch', .4)], 1000, ''), 'orc': ('orc_brute', cyc('Walk', 4, 'Idle') + [('Punch', .4)], 700, ''), 'goblin': ('goblin', cyc('Run', 4, 'Idle') + [('Attack', .4)], 420, ''), 'zombie': ('zombie', cyc('Walk', 4, 'Idle') + [('Punch', .4)], 500, ''), 'trex': ('trex', cyc('TRex_Walk', 4, 'TRex_Idle') + [('TRex_Attack', .4)], 900, ''), 'kraken': ('alien_big', cyc('Walk', 4, 'Idle'), 1000, ''), 'crab': ('crab', cyc('Walk', 2), 260, ''), 'imp': ('imp', cyc('Fast_Flying', 2), 400, ''),
+ 'dragon': ('dragon', cyc('Fast_Flying', 6), 1500, ''), 'wyvern': ('wyvern', cyc('Flying', 4), 700, ''), 'deer': ('deer', cyc('Walk', 4, 'Eating'), 260, ''), 'stag': ('stag', cyc('Walk', 4, 'Eating'), 300, ''), 'wolf': ('wolf', cyc('Walk', 4, 'Idle'), 260, ''), 'yeti': ('yeti', cyc('Walk', 4, 'Idle') + [('Punch', .4)], 900, ''), 'demon': ('demon', cyc('Walk', 4, 'Idle') + [('Punch', .4)], 1000, ''), 'orc': ('orc_brute', cyc('Walk', 4, 'Idle') + [('Punch', .4)], 700, ''), 'goblin': ('goblin', cyc('Run', 4, 'Idle') + [('Attack', .4)], 420, ''), 'zombie': ('zombie', cyc('Walk', 4, 'Idle') + [('Punch', .4)], 500, ''), 'trex': ('trex', cyc('TRex_Walk', 4, 'TRex_Idle') + [('TRex_Attack', .4)], 900, ''), 'kraken': ('alien_big', cyc('Walk', 4, 'Idle'), 1000, ''), 'crab': ('crab', cyc('Walk', 2), 260, ''), 'blob': ('blob_alien', cyc('Walk', 4, 'Idle') + [('Bite_Front', .4)], 420, ''), 'imp': ('imp', cyc('Fast_Flying', 2), 400, ''),
  'cargoship': ('cargo_ship', None, 0, 'metalRed'), 'jet': ('speeder_a', None, 0, 'metalRed'), 'jetb': ('speeder_b', None, 0, 'metalRed'), 'rocket': ('rocket', None, 0, ''), 'hangar': ('hangar', None, 0, 'metalRed'), 'dish': ('satellite_dish', None, 0, ''), 'turret2': ('turret_double', None, 0, 'metalRed'), 'rover': ('rover', None, 0, ''), 'meteor': ('meteor', None, 0, ''), 'generator': ('generator_large', None, 0, 'metalRed')}
 def embed(j, B, i, D={}):
     k = (id(B), i)

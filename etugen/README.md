@@ -37,10 +37,13 @@
 - `js/tour3d.js` — хот ба цэргийн жагсаалыг ойроос эргүүлж үзэх 3D тайз
 - `js/knowui.js` — улс, хотын дэлгэрэнгүй самбар
 - `js/siege.js` — хэрмийн хамгаалалт (`defScene`), холбоотны тусламж (`alAsk`, `alGift`, `alJoin`, `alPeace`)
+- `js/storm.js` — дайсны хотыг өөрөө бүслэн эзлэх тайз (`stormScene`); төгсгөлийн дүрэм нь `realm.js`-ийн `rkTownEnd`
+- `js/space.js` — гарагийн колони (`G.cl`): байгууламж, олборлолт, аюул, судалгааны аян, гарагийг ногооруулах
+- `js/spaceui.js` — нарны аймаг, хөөргөлт, колонийн 3D тайз, «Сансар» хэсэг
 - `assets/kit.glb` — 3D загварын сан. `tools/kit.py` эх багцуудаас угсарна
 - `js/mobile.js` — утасны самбар, хүчний зурвас, давхаргын цэс (760px-ээс нарийн дэлгэц)
 - `js/ui.js` — самбар, сүнстэй ярих (claude.ai дээр), хадгалалт (IndexedDB)
 
 ## 3D загварын эх
 
-Бүх загвар CC0 лицензтэй: KayKit (Kay Lousberg), Kenney, Quaternius.
+Бүх загвар CC0 лицензтэй: KayKit (Kay Lousberg), Kenney (Space Kit-ийг оролцуулан), Quaternius.
