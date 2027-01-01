@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Этүгэн ертөнц</title>
-<meta name="claude:search" content="Этүгэн: a god game and fantasy world simulator in Mongolian. A five-pointed continent holds 13 human kingdoms plus elves, dwarves, orcs, beastfolk and dragonkin, each with its own culture. Hundreds of named people think, love, plot, fight wars and age on their own while you watch, read their thoughts and act as the Creator with miracles, disasters and world laws. Illustrated map on a deep teal sea. Similar to WorldBox, Dwarf Fortress legends, Crusader Kings or a civilization sandbox.">
+<meta name="claude:search" content="Этүгэн: a god game and fantasy world simulator in Mongolian. An illustrated 3D ocean world of continents, island chains, a World Tree, a bottomless waterfall and a sky island holds 13 human kingdoms plus elves, dwarves, orcs, beastfolk and dragonkin, each with its own culture. Hundreds of named people think, love, plot, fight wars and age on their own while you watch, read their thoughts and act as the Creator with miracles, disasters and world laws. The sea level can be raised or drained to drown or reveal land. Similar to WorldBox, Dwarf Fortress legends, Crusader Kings or a civilization sandbox.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Yeseva+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -17,17 +17,21 @@
 </header>
 <main>
   <section id="stage">
-    <canvas id="map" tabindex="0" aria-label="Таван хошуут тивийн газрын зураг. Чирж хөдөлгөх, дугуйгаар томруулах, дарж сонгох"></canvas>
-    <div id="zoom"><button id="zi" aria-label="Томруулах">+</button><button id="zo" aria-label="Жижигрүүлэх">−</button><button id="zf" aria-label="Бүх газрын зураг">Бүгд</button><button id="zt" aria-pressed="true" aria-label="Улсын хил">Хил</button></div>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="map" tabindex="0" aria-label="Этүгэн ертөнцийн 3D газрын зураг. Чирж хөдөлгөх, дугуйгаар томруулах, баруун товчоор эргүүлэх, дарж сонгох"></canvas>
+    <div id="zoom"><button id="zl" aria-label="Зүүн тийш эргүүлэх">↺</button><button id="zr" aria-label="Баруун тийш эргүүлэх">↻</button><button id="zi" aria-label="Томруулах">+</button><button id="zo" aria-label="Жижигрүүлэх">−</button><button id="zf" aria-label="Бүх газрын зураг">Бүгд</button><button id="zt" aria-pressed="true" aria-label="Улсын хил">Хил</button></div>
+    <div id="hud"><b id="yr"></b><label for="sea">Далайн түвшин <output id="seao"></output></label><input id="sea" type="range" min="-0.5" max="0.4" step="0.01"></div>
     <div id="toast" role="status"></div>
     <div id="armed" hidden><span></span><button id="disarm">Болих</button></div>
-    <div id="load"><b>Таван хошуу далайгаас өндийж байна…</b></div>
+    <div id="load"><b>Тивүүд далайгаас өндийж байна…</b></div>
   </section>
   <aside>
     <nav id="tabs" role="tablist"></nav>
     <div id="body" tabindex="-1"></div>
   </aside>
 </main>
+<script>addEventListener('error', () => { const l = document.getElementById('load'); if (!l.hidden) l.firstElementChild.textContent = '3D газрын зураг нээгдсэнгүй. WebGL дэмждэг хөтөч дээр дахин оролдоорой.'; }, true);</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/world.js"></script>
 <script src="js/sim.js"></script>
