@@ -70,7 +70,7 @@ function rkArrive(m) {
   if (rkSum(m.n) < 1) r.mar = r.mar.filter(z => z !== m); else rkBack(m);
 }
 // ---------- Дайралт: суурин руу ----------
-const rkDef = () => { const r = G.kg; return rkForce(r.tr, 0) + rkL('wall') * 45 * 1.22 ** rkL('wall'); }, raidP = () => Math.round(45 * 1.36 ** rkL('hall'));
+const rkGuest = () => { const g = G.kg?.gt; return g && g.end > now0() ? g : null; }, rkDef = () => { const r = G.kg, g = rkGuest(); return rkForce(r.tr, 0) + (g ? g.n * 1.3 : 0) + rkL('wall') * 45 * 1.22 ** rkL('wall'); }, raidP = () => Math.round(45 * 1.36 ** rkL('hall'));
 function rkRaid() { const r = G.kg, D = rkDef(), P = raidP() * (.8 + Math.random() * .5), win = D >= P; r.st.raid++; if (win) { const [d, w] = rkLost(r.tr, clamp(.08 * P / D, 0, .1)), g = { g: 30 * rkL('hall'), gem: 4 }; rkGain(g); rkRep('Дайралтыг няцаалаа', `Хэрэм, цэргүүд тань суурингаа хамгааллаа. Алдсан ${d}${w ? `, эмчилсэн ${w}` : ''}.`, { ok: 1, g }); } else { rkLost(r.tr, .15); for (const k in r.r) r.r[k] = Math.round(r.r[k] * .88); rkRep('Суурин дээрэмдүүллээ', 'Дайсан агуулахын 12 хувийг авч одлоо. Хэрмээ ахиулж, цэрэг үлдээгээрэй.', {}); } }
 // ---------- Авдар ----------
 const CHT = 24e4, rkFree = () => Math.min(3, Math.floor((now0() - G.kg.ch) / CHT));
@@ -92,5 +92,5 @@ function rkClaim() { if (!rkQok()) return null; const g = rkQ()[2]; rkGain(g); G
 // ---------- Цагийн алхам ----------
 function rkStep() {
   const r = G?.kg; if (!r || R.boot) return; const t = now0(); for (const u of r.up.slice()) if (u.end <= t) rkDone(u); for (const u of UK) { const q = r.tq[u]; if (q && q.end <= t) { r.tr[u] += q.n; r.st.trn += q.n; delete r.tq[u]; R.rkFx?.('trn', u, q.n); } } const c = rkCap(); if (!c) return; for (const m of r.mar.slice()) if (m.end <= t) rkArrive(m);
-  if (r.cp.length < 14 && t > (r.nx || 0)) { rkSpawn(1); r.nx = t + 2e4; } if (t - r.t > 12e4) r.rd = Math.max(r.rd, t + 24e4); if (rkL('hall') > 2 && t > r.rd - 45e3 && !r.rw) { r.rw = 1; R.rkFx?.('warn'); } if (rkL('hall') > 2 && t > r.rd) { r.rw = 0; r.rd = t + 72e4 + Math.random() * 36e4; rkRaid(); } r.t = t;
+  if (r.cp.length < 14 && t > (r.nx || 0)) { rkSpawn(1); r.nx = t + 2e4; } if (t - r.t > 12e4) r.rd = Math.max(r.rd, t + 24e4); if (rkL('hall') > 2 && t > r.rd - 45e3 && !r.rw) { r.rw = 1; R.rkFx?.('warn'); } if (rkL('hall') > 2 && t > r.rd && !R.siege) { r.rw = 0; r.rd = t + 72e4 + Math.random() * 36e4; rkRaid(); } r.t = t;
 }

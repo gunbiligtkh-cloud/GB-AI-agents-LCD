@@ -16,16 +16,16 @@ function useProps() {
   for (const m of [stumpI, logI, barnI, baleI, turbI]) flush(m);
 }
 // ---------- Хэсэгчилсэн шинэчлэл: нэг удаад нэг хавтан ----------
-let devAt = 0, plantAt = 0, plantD = 0; const V2A = new T3.Vector2();
-function upTex(x0, y0, w, h) { const c = upTex.c ||= mk(1, 1); c.width = w; c.height = h; c.getContext('2d').drawImage(tc, x0, y0, w, h, 0, 0, w, h); const t = new T3.CanvasTexture(c); t.flipY = false; t.generateMipmaps = false; ren.copyTextureToTexture(V2A.set(x0, y0), t, texMap); t.dispose(); }
+let devAt = 0, plantAt = 0, plantD = 0;
+function upTex(x0, y0, w, h) { const c = upTex.c ||= mk(1, 1); c.width = w; c.height = h; c.getContext('2d').drawImage(tc, x0, y0, w, h, 0, 0, w, h); texMap.sub(x0, y0, c); }
 function devTile(k, hi) {
   const X = (k & 63) * 64, Y = (k >> 6) * 64, x1 = Math.min(W, X + 64), y1 = Math.min(H, Y + 64); if (X >= W || Y >= H) return; if (hi) { bakeH(X / 2, Y / 2, x1 / 2, y1 / 2, [X, Y, x1, y1]); const p = landGeo.attributes.position, N = landGeo.attributes.normal, i0 = Math.max(0, Math.floor(X / W * gx) - 1), i1 = Math.min(gx, Math.ceil(x1 / W * gx) + 1), j0 = Math.max(0, Math.floor(Y / H * gz) - 1), j1 = Math.min(gz, Math.ceil(y1 / H * gz) + 1); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const n = j * (gx + 1) + i, x = i / gx * W, y = j / gz * H, a = heightAt(x - 2.5, y) - heightAt(x + 2.5, y), b = heightAt(x, y - 2.5) - heightAt(x, y + 2.5), l = Math.hypot(a, 5, b); p.setY(n, heightAt(x, y)); N.setXYZ(n, a / l, 5 / l, b / l); } p.needsUpdate = N.needsUpdate = true; R.rdB = -1; for (const t of G.towns) if (t.x > X - 50 && t.x < x1 + 50 && t.y > Y - 50 && t.y < y1 + 50) { const o = towns3.get(t.id); if (o) o.key = ''; } }
   bakeTex(X / 2, Y / 2, x1 / 2, y1 / 2); treeShade([X, Y, x1, y1]); if (R.texOk) upTex(X * TS, Y * TS, (x1 - X) * TS, (y1 - Y) * TS); plantD = 1;
 }
 // хавтан дээрх модны сүүдэр (ургамлыг бүтнээр нь дахин тавихгүй)
-function treeShade(r) { tg.save(); tg.scale(TS, TS); tg.beginPath(); tg.rect(r[0], r[1], r[2] - r[0], r[3] - r[1]); tg.clip(); tg.fillStyle = '#1f4a3a42'; for (const m of [tRound, tCone]) { const a = m.instanceMatrix.array; for (let i = 0; i < m.count; i++) { const x = a[i * 16 + 12], y = a[i * 16 + 14]; if (x < r[0] - 6 || x > r[2] + 6 || y < r[1] - 6 || y > r[3] + 6) continue; const c = cellAt(x, y), u = R.lu[c]; if (R.rdc[c] || (u && u !== 4)) continue; const s = a[i * 16 + 5]; tg.beginPath(); tg.ellipse(x + s * .7, y + s * .5, s * 1.15, s * .8, .6, 0, 7); tg.fill(); } } tg.restore(); }
+function treeShade() {}
 function devFlow(now) {
-  R.texOk = ren.properties.get(texMap).__webglTexture; const m = R.dt; if (m?.size && now - devAt > (m.size > 60 ? 45 : 110)) { let b = -1, bd = 1e9; for (const [k, h] of m) { const d = Math.hypot((k & 63) * 64 + 32 - cam.x, (k >> 6) * 64 + 32 - cam.y) - (h ? 500 : 0); if (d < bd) { bd = d; b = k; } } const h = m.get(b); m.delete(b); devTile(b, h); if (!R.texOk) texMap.needsUpdate = true; devAt = performance.now(); }
+  R.texOk = texMap.t && texMap.up === texMap.v; const m = R.dt; if (m?.size && now - devAt > (m.size > 60 ? 45 : 110)) { let b = -1, bd = 1e9; for (const [k, h] of m) { const d = Math.hypot((k & 63) * 64 + 32 - cam.x, (k >> 6) * 64 + 32 - cam.y) - (h ? 500 : 0); if (d < bd) { bd = d; b = k; } } const h = m.get(b); m.delete(b); devTile(b, h); if (!R.texOk) texMap.needsUpdate = true; devAt = performance.now(); }
   if (plantD && now - plantAt > (m?.size > 8 ? 9000 : 2500)) { plantD = 0; plant(null, 0); plantAt = performance.now(); } if (R.rdB !== R.rdV && now - (devFlow.r || 0) > 700) { devFlow.r = now; roads3(); }
 }
 // ---------- Зам ----------

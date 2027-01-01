@@ -106,7 +106,10 @@ const D = {
   },
 };
 let stack = [], shown = '', tabsH = '';
+// Хуруу дарж байх үед самбарыг дахин зурахгүй: эс тэгвэл дарсан товч солигдож даралт алдагдана
+let pressed = 0; $('body').addEventListener('pointerdown', () => pressed = performance.now()); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => pressed = 0, true);
 function paint(top) {
+  if (!top && pressed && performance.now() - pressed < 4000) return;
   const b = $('body'), y = b.scrollTop; const th = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tabgo="${k}" aria-selected="${!sel && ui.tab === k}">${tico(k)}<span>${n}</span></button>`).join(''); if (th !== tabsH) $('tabs').innerHTML = tabsH = th;
   const html = sel ? `<div class="row bk" style="margin-top:0"><button id="back">Буцах</button></div>${D[sel.t](sel.id)}` : V[ui.tab](); if (html === shown && !top) return; shown = html; const cs = b.querySelector('.chips')?.scrollLeft || 0; b.innerHTML = html; if (M.on) { const v = $('pvh'), h2 = v && b.querySelector('h2'); if (h2) h2.before(v); $('gt').textContent = sel ? DN[sel.t] || '' : TABS[ui.tab]; $('gb').hidden = !sel; const c = b.querySelector('.chips'); if (c) { c.scrollLeft = cs; const a = c.querySelector('[aria-pressed=true]'); if (a && top) { const l = a.offsetLeft - c.offsetLeft; if (l < c.scrollLeft || l + a.offsetWidth > c.scrollLeft + c.clientWidth) c.scrollLeft = l - 60; } } } b.scrollTop = top ? 0 : y; if (!sel && ui.tab === 'lore') graph(); faces(b); if (sel?.t === 'soul') chatPaint();
 }
@@ -178,7 +181,7 @@ cv.addEventListener('pointercancel', e => pt.delete(e.pointerId)); cv.addEventLi
 cv.addEventListener('wheel', e => { e.preventDefault(); fly = null; zoomAt(...loc(e), Math.exp(-e.deltaY * .0014)); }, { passive: false });
 
 const DN = { soul: 'Сүнс', nat: 'Улс', town: 'Хот', crew: 'Дээрэмчид', pet: 'Төлөөлөгч', war: 'Дайн', warh: 'Өнгөрсөн дайн', relic: 'Эртний эд', arc: 'Дуулиа', house: 'Айл', rkt: 'Бай', rkb: 'Барилга' }, M = R.M = mobile({ $, esc, ICON }); R.rkOpen = () => M.st !== 'none' && (sel ? sel.t === 'rkt' || sel.t === 'rkb' : ui.tab === 'rk');
-const X = playUI({ $, esc, L, sl, nl, tl, bar, yr, num, mems, anl, who, paint, open, flyTo, toast, setSpeed, arm, clear: () => { sel = null; stack = []; } }); Object.assign(V, X.V); Object.assign(D, X.D);
+const X = playUI({ $, esc, L, sl, nl, tl, bar, yr, num, mems, anl, who, paint, open, flyTo, toast, setSpeed, arm, clear: () => { sel = null; stack = []; } }); R.V0 = { ...V }; R.D0 = { ...D }; Object.assign(V, X.V); Object.assign(D, X.D);
 
 // ---------- Хадгалалт ----------
 const DB = new Promise(r => { try { const q = indexedDB.open('etugen2', 1); q.onupgradeneeded = () => q.result.createObjectStore('w'); q.onsuccess = () => r(q.result); q.onerror = () => r(null); } catch { r(null); } });
@@ -209,5 +212,5 @@ function start(saved, seed) {
     R.quiet = 1; R.fx = []; if (saved) { try { loadWorld(saved); } catch { saved = null; } } if (!saved) { newWorld(seed); for (let i = 0; i < TPY * 5; i++) tick(); } R.quiet = 0; R.fx = []; for (const s of G.souls) delete s.busy; R.opts = null; bake(); R.ready = 1; seaUi(); resize(); cam.x = CX; cam.y = CY + 10; cam.z = VIEW.L ? fitZ() * 1.45 : M.on ? Math.max(fitZ(), VH / 1500) : fitZ(); cam.yaw = cam.tilt = 0; R.boot = 0; M.tip(); camSync(); $('load').hidden = true; paint(true); const gone = saved?.sv && saved.sp0 !== 0 ? Date.now() - saved.sv : 0; save(); if (gone) R.back(gone); }, 40);
 }
 let fa = 30, fc = 0; new ResizeObserver(() => { const f = cam.z <= fitZ() * 1.02; resize(); if (f) cam.z = fitZ(); }).observe($('stage'));
-R.boot = 1; setSpeed(1); resize(); load().then(d => start(d?.v === 2 ? d : null, 42)); requestAnimationFrame(frame);
+R.boot = 1; setSpeed(1); resize(); kitLoad(n => { $('load').firstElementChild.textContent = `Загваруудыг татаж байна… ${(n / 1048576).toFixed(1)} MB`; }).then(modInit).then(load).then(d => start(d?.v === 2 ? d : null, 42)).catch(e => { console.error(e); $('load').firstElementChild.textContent = 'Тоглоомын загвар татагдсангүй. Интернэтээ шалгаад дахин нээгээрэй.'; }); requestAnimationFrame(frame);
 }
