@@ -2,31 +2,36 @@
 <html lang="mn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Этүгэн ертөнц</title>
-<meta name="claude:search" content="Этүгэн: a god game and fantasy world simulator in Mongolian. An illustrated 3D ocean world of continents, island chains, a World Tree, a bottomless waterfall and a sky island holds 13 human kingdoms led by heroes of myth, folklore and history (Arthur, Genghis Khan, Gilgamesh, Joan of Arc, Nobunaga, Siegfried and others) whose sagas can end differently every time, plus elves, dwarves, orcs, beastfolk and dragonkin, each with its own culture. Hundreds of named people think, love, plot, fight wars and age on their own while you watch, read their thoughts and act as the Creator with miracles, disasters and world laws. Souls awaken named signature techniques and personal domains, swear vows and make sacrifices for power, sail as pirate crews hunting four keys, belong to noble houses with crests, feuds and family trees, and found religions from the miracles you perform. You can also incarnate as any person and live their life with quests, romance, duels and thrones, raise a giant creature that learns from praise, paint terrain, and watch wildlife, zombies, secret plots, regents, trade routes, wonders and an event director. The sea level can be raised or drained to drown or reveal land. Similar to WorldBox, Dwarf Fortress legends, Crusader Kings or a civilization sandbox.">
+<meta name="claude:search" content="Этүгэн: a god game and fantasy world simulator in Mongolian. An illustrated 3D ocean world of continents, island chains, a World Tree, a bottomless waterfall and a sky island holds 13 human kingdoms led by heroes of myth, folklore and history (Arthur, Genghis Khan, Gilgamesh, Joan of Arc, Nobunaga, Siegfried and others) whose sagas can end differently every time, plus elves, dwarves, orcs, beastfolk and dragonkin, each with its own culture. Hundreds of named people think, love, plot, fight wars and age on their own while you watch, read their thoughts and act as the Creator with miracles, disasters and world laws. Souls awaken named signature techniques and personal domains, swear vows and make sacrifices for power, sail as pirate crews hunting four keys, belong to noble houses with crests, feuds and family trees, and found religions from the miracles you perform. You can also incarnate as any person and live their life with quests, romance, duels and thrones, raise a giant creature that learns from praise, paint terrain, and watch wildlife, zombies, secret plots, regents, trade routes, wonders and an event director. Nations advance through eight eras from tribes to steam, electricity, cyberpunk and space, limited by soil, farms, herds, fisheries and finite mines; geopolitics covers blocs, vassals, crises, sanctions, a world council, revolutions, peace treaties, cold and world wars. The sea level can be raised or drained to drown or reveal land. Similar to WorldBox, Dwarf Fortress legends, Crusader Kings or a civilization sandbox.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Yeseva+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
+<header id="head">
   <h1>Этүгэн</h1>
   <p id="date">Ертөнц бүтэж байна</p>
+  <button id="qs" class="m" data-mb="find" aria-label="Хайх"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
   <div id="speed" role="group" aria-label="Цаг хугацааны хурд"></div>
   <claude-share></claude-share>
 </header>
-<main>
+<main id="main">
   <section id="stage">
     <canvas id="gl" aria-hidden="true"></canvas>
-    <canvas id="map" tabindex="0" aria-label="Этүгэн ертөнцийн 3D газрын зураг. Чирж хөдөлгөх, дугуйгаар томруулах, баруун товчоор эргүүлэх, дарж сонгох"></canvas>
-    <div id="zoom"><button id="zl" aria-label="Зүүн тийш эргүүлэх">↺</button><button id="zr" aria-label="Баруун тийш эргүүлэх">↻</button><button id="zi" aria-label="Томруулах">+</button><button id="zo" aria-label="Жижигрүүлэх">−</button><button id="zf" aria-label="Бүх газрын зураг">Бүгд</button><button id="zt" aria-label="Газрын зургийн давхарга солих">Улс</button></div>
+    <canvas id="map" tabindex="0" aria-label="Этүгэн ертөнцийн 3D газрын зураг. Чирж хөдөлгөх, дугуйгаар эсвэл хоёр хуруугаар томруулах, эргүүлэх, дарж сонгох"></canvas>
+    <div id="zoom"><button id="zl" aria-label="Зүүн тийш эргүүлэх">↺</button><button id="zr" aria-label="Баруун тийш эргүүлэх">↻</button><button id="zi" aria-label="Томруулах">+</button><button id="zo" aria-label="Жижигрүүлэх">−</button><button id="zm" class="m" data-mb="menu" aria-expanded="false" aria-label="Газрын зургийн давхарга, далайн түвшин"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button><button id="zc" class="m" data-mb="north" aria-label="Хойд зүг рүү эргүүлэх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l5 10H7z" fill="#ff6b4a"/><path d="M12 22l5-10H7z" fill="#f6eddb"/></svg></button><button id="zf" aria-label="Бүх газрын зураг">Бүгд</button><button id="zt" aria-label="Газрын зургийн давхарга солих">Улс</button></div>
+    <div id="quick"></div>
+    <div id="menu" hidden><b>Газрын зураг</b><div id="lays"></div></div>
     <div id="hud"><b id="yr"></b><label for="sea">Далайн түвшин <output id="seao"></output></label><input id="sea" type="range" min="-0.5" max="0.4" step="0.01"></div>
     <div id="toast" role="status"></div>
-    <div id="armed" hidden><span></span><button id="disarm">Болих</button></div>
+    <div id="armed" hidden><span></span><small></small><button id="disarm">Болих</button><div id="strip"></div></div>
+    <div id="tip" hidden><b>Ертөнцөө удирдах</b><p>Нэг хуруугаар чирж явна.</p><p>Хоёр хуруугаар томруулж, эргүүлж, хазайлгана.</p><p>Хот, хүн, улс дээр дарж мэдээллийг нь нээнэ.</p><p>Самбарыг дээш доош чирж томруулж, хаана.</p><button data-mb="tip">Эхлэх</button></div>
     <div id="load"><b>Тивүүд далайгаас өндийж байна…</b></div>
   </section>
-  <aside>
-    <nav id="tabs" role="tablist"></nav>
+  <nav id="tabs" role="tablist"></nav>
+  <aside id="sheet">
+    <div id="grab"><button id="gb" data-mb="back" aria-label="Буцах"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><b id="gt"></b><button data-mb="close" aria-label="Самбар хаах"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="body" tabindex="-1"></div>
   </aside>
 </main>
@@ -38,10 +43,15 @@
 <script src="js/deep.js"></script>
 <script src="js/legend.js"></script>
 <script src="js/play.js"></script>
+<script src="js/era.js"></script>
+<script src="js/geo.js"></script>
 <script src="js/render.js"></script>
 <script src="js/figure.js"></script>
 <script src="js/play3d.js"></script>
+<script src="js/era3d.js"></script>
 <script src="js/playui.js"></script>
+<script src="js/eraui.js"></script>
+<script src="js/mobile.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>
