@@ -23,8 +23,8 @@ function mkSoul(o) {
     p: o.p || p, el: o.el || inheritEl(fa, mo, c, tw.x, tw.y), st: o.st || st, pow: 3 + rnd() * 4, gold: ri(1, 20), fame: 0, job: 'child', goal: null, x: tw.x + ri(-9, 9), y: tw.y + ri(-9, 9),
     sp: 0, fa: o.fa || 0, mo: o.mo || 0, ch: [], rel: {}, mem: [], mood: 60, act: 'rest', until: 0, tx: 0, ty: 0, why: [], rl: [] };
   G.souls.push(s); R.byId.set(s.id, s); (R.byHome.get(s.home) || R.byHome.set(s.home, []).get(s.home)).push(s);
-  if (o.age >= race(s).adult) grow(s, true);
-  if (o.age) s.pow = (6 + Math.min(o.age, 40) * .45) * (.6 + s.st * .28) * race(s).pow * (['warrior', 'mage', 'adventurer'].includes(s.job) ? 1.5 : 1);
+  innate(s); if (o.age >= race(s).adult) grow(s, true);
+  if (o.age) s.pow = (6 + Math.min(o.age, 40) * .45) * (.6 + s.st * .28) * race(s).pow * (['warrior', 'mage', 'adventurer'].includes(s.job) ? 1.5 : 1) * (has(s, 'giant') ? 1.15 : 1); if (o.age >= race(s).adult) awaken(s);
   return s;
 }
 function grow(s, quiet) {
@@ -34,7 +34,7 @@ function grow(s, quiet) {
   let q = 0; for (const k in w) q += w[k]; q *= rnd(); for (const k in w) if ((q -= w[k]) <= 0) { s.job = k; break; }
   if (s.job === 'child') s.job = 'farmer';
   s.goal = pickGoal(s);
-  if (!quiet) {
+  if (!quiet) { awaken(s); if (s.tq) rem(s, `Өвөрмөц чадвар минь илэрлээ: «${s.tq.n}».`, 8);
     rem(s, `Гримуар минь сэрлээ: ${ELEM[s.el].n}, ${s.st} навчит. Би ${GOALS[s.goal].toLowerCase()} хүсэлтэй.`, 5);
     if (s.st === 5) { log('magic', `Таван навчит гримуар! ${full(s)} (${RACES[s.r].n}, ${nat(s.k).short}) ер бусын ${ELEM[s.el].n.toLowerCase()} хүчтэй сэрлээ`, { ...pos(s), s: s.id, big: 1 }); s.fame += 20; effect('glow', s.x, s.y, ELEM[s.el].c); }
   }
@@ -44,29 +44,23 @@ function pickGoal(s) {
   let q = 0; for (const k in w) q += w[k]; q *= rnd(); for (const k in w) if ((q -= w[k]) <= 0) return k; return 'peace';
 }
 const pos = s => ({ x: s.x, y: s.y });
-const powOf = s => { let p = s.pow * (.7 + .3 * G.law.magic); for (const i of s.rl) p += RELICS[i][2]; const a = ageOf(s) / race(s).life; return p * (a > .7 ? 1.35 - a * .5 : 1); };
+const powOf = s => { let p = (s.hl || 0) + s.pow * (.7 + .3 * G.law.magic); for (const i of s.rl) p += RELICS[i][2]; const a = ageOf(s) / (race(s).life * (s.lf || 1)); return p * (a > .7 ? 1.35 - a * .5 : 1); };
 
 function kill(s, why, by) {
   if (!alive(s.id)) return; R.byId.delete(s.id); s.dead = 1; G.stat.deaths++;
-  G.dead[s.id] = [full(s), s.b, G.t, why, s.fame | 0]; const hs = R.byHome.get(s.home); if (hs) { const i = hs.indexOf(s); if (i >= 0) hs.splice(i, 1); }
+  G.dead[s.id] = [full(s), s.b, G.t, why, s.fame | 0, s.fa, s.mo, s.h]; const hs = R.byHome.get(s.home); if (hs) { const i = hs.indexOf(s); if (i >= 0) hs.splice(i, 1); }
   const sp = soul(s.sp); if (sp) { sp.sp = 0; rem(sp, `Ханиа алдлаа. ${s.n} (${why}). Зүрх минь хөндий үлдлээ.`, -35); }
   for (const c of s.ch) { const q = soul(c); if (q) { rem(q, `${s.sx === 'm' ? 'Аав' : 'Ээж'} ${s.n} нас барав: ${why}.`, -22); if (by && alive(by.id) && q.p[7] > .4) { q.foe = by.id; q.goal = 'revenge'; rem(q, `${gen(full(by))} нэрийг би хэзээ ч мартахгүй.`); } } }
   if (by) for (const pid of [s.fa, s.mo]) { const q = soul(pid); if (q) { q.foe = by.id; rem(q, `Хүүхдийг минь ${full(by)} хороолоо.`, -45); } }
   for (const i of s.rl) { const heir = by && alive(by.id) && !by.mon ? by : s.ch.map(soul).find(Boolean); giveRelic(i, heir, s); }
-  const t = town(s.home); if (t) t.sor += s.fame > 40 ? 6 : 1;
+  deepKill(s, why, by); const t = town(s.home); if (t) t.sor += s.fame > 40 ? 6 : 1;
   if (s.fame > 45) log('soul', `${full(s)} нас барав (${Math.floor(ageOf(s))} нас). Шалтгаан: ${why}`, { ...pos(s), n: s.k, big: s.fame > 90 });
   const n = nat(s.k); if (n && n.ruler === s.id) succeed(n, s, why);
 }
 function giveRelic(i, s, from) { const r = G.relics[i]; if (s && s.rl) { s.rl.push(i); r.o = s.id; r.x = 0; rem(s, `«${RELICS[i][0]}» одоо минийх.`, 15); s.fame += 15; } else { const p = from || randLand(); r.o = 0; r.x = p.x; r.y = p.y; } }
 const randLand = () => { for (let i = 0; i < 400; i++) { const x = rnd() * W, y = rnd() * H; if (isLand(x, y)) return { x, y }; } return { x: CX, y: CY }; };
 
-function duel(a, b, lethal) {
-  let pa = powOf(a), pb = powOf(b); if (ELEM[a.el]?.beats === b.el) pa *= 1.25; if (ELEM[b.el]?.beats === a.el) pb *= 1.25;
-  const w = rnd() * (pa + pb) < pa * pa / (pa * pa + pb * pb) * (pa + pb) ? a : b, l = w === a ? b : a;
-  w.pow += 1 + w.st * .5; w.fame += 3 + Math.min(12, l.fame * .15); effect('clash', (a.x + b.x) / 2, (a.y + b.y) / 2, ELEM[w.el].c);
-  if (lethal && chance(lethal)) { rem(w, `${acc(full(l))} ялж, амийг нь авлаа.`); kill(l, `${com(full(w))} тулалдаж унасан`, w); } else { rem(l, `${dat(full(w))} ялагдлаа. Би хүчтэй болох ёстой.`, -12); rem(w, `${acc(full(l))} ялав.`, 8); l.pow *= .97; }
-  return w;
-}
+// duel() нь deep.js-д
 
 // ---------- Хот, улс ----------
 function mkTown(x, y, k, c, folk, name) {
@@ -94,7 +88,7 @@ function succeed(n, old, why) {
   crown(n, h, `${C.succN}`); if (crisis) { n.stab -= 25; civil(n, h); }
 }
 function crown(n, h, how) {
-  n.ruler = h.id; h.job = 'ruler'; h.fame += 25; h.pow += 5; const cap = town(n.cap); if (cap) moveHome(h, cap); h.act = 'rest'; h.until = 0; if (h.goal === 'throne') { rem(h, 'Мөрөөдөл минь биеллээ. Титэм миний толгой дээр байна.', 30); h.goal = h.p[0] > .6 ? 'power' : 'peace'; }
+  if (h.crew) ashore(h); n.ruler = h.id; h.job = 'ruler'; h.fame += 25; h.pow += 5; const cap = town(n.cap); if (cap) moveHome(h, cap); h.act = 'rest'; h.until = 0; if (h.goal === 'throne') { rem(h, 'Мөрөөдөл минь биеллээ. Титэм миний толгой дээр байна.', 30); h.goal = h.p[0] > .6 ? 'power' : 'peace'; }
   rem(h, `Би ${gen(n.short)} ${CULT[n.c].title} боллоо (${how}).`, 10); hist(n, `${full(h)} ширээнд суув (${how})`);
   log('state', `${full(h)} ${gen(n.short)} ${CULT[n.c].title.toLowerCase()} боллоо. ${how}`, { ...pos(h), s: h.id, n: n.id, big: 1 });
 }
@@ -123,7 +117,7 @@ function think(s) {
   add('rest', .25 + (A / L.life > .7 ? .5 : 0) + (g === 'peace' ? .25 : 0), A / L.life > .7 ? 'Нас явжээ, бие амрах хэрэгтэй' : 'Түр амсхийе');
   add('work', .55 + gr * .3 + (s.gold < 8 ? .45 : 0) + (g === 'wealth' ? .3 : 0), s.gold < 8 ? 'Мөнгө дуусаж байна' : `${JOBS[s.job]} хүний өдөр тутмын ажил`);
   add('train', br * .45 + (g === 'power' ? .6 : 0) + (g === 'revenge' ? .5 : 0) + (['warrior', 'mage', 'adventurer'].includes(s.job) ? .25 : 0), g === 'revenge' ? 'Одоогийн хүч маань хүрэхгүй' : 'Өчигдрийн өөрөөсөө илүү хүчтэй болно');
-  if (!s.sp && A < L.life * .65) { const c = mates.filter(q => q.sx !== s.sx && !q.sp && ageOf(q) >= RACES[q.r].adult && ageOf(q) < RACES[q.r].life * .65 && Math.abs(ageOf(q) / RACES[q.r].life - A / L.life) < .25 && q.fa !== s.id && q.mo !== s.id && !(q.fa && q.fa === s.fa)); if (c.length) { const b = c.reduce((b, q) => (s.rel[q.id] || 0) > (s.rel[b.id] || 0) ? q : b, pick(c)); add('love', .5 + ki * .4 + (g === 'family' ? .5 : 0), `${gen(b.n)} тухай бодохоо больж чадахгүй нь`, b.id); } else add('migrate', .18 + (g === 'family' ? .3 : 0), 'Энэ хотод миний хань байхгүй юм шиг'); }
+  if (!s.sp && A < L.life * .65 && (!has(s, 'lone') || chance(.06))) { const c = mates.filter(q => q.sx !== s.sx && !q.sp && ageOf(q) >= RACES[q.r].adult && ageOf(q) < RACES[q.r].life * .65 && Math.abs(ageOf(q) / RACES[q.r].life - A / L.life) < .25 && q.fa !== s.id && q.mo !== s.id && !(q.fa && q.fa === s.fa)); if (c.length) { const b = c.reduce((b, q) => (s.rel[q.id] || 0) > (s.rel[b.id] || 0) ? q : b, pick(c)); add('love', .5 + ki * .4 + (g === 'family' ? .5 : 0), `${gen(b.n)} тухай бодохоо больж чадахгүй нь`, b.id); } else add('migrate', .18 + (g === 'family' ? .3 : 0), 'Энэ хотод миний хань байхгүй юм шиг'); }
   if (mates.length > 1) add('friend', .25 + ki * .35 + (s.mood < 35 ? .3 : 0), s.mood < 35 ? 'Ганцаардаж байна' : 'Хүнтэй ярилцмаар байна');
   add('travel', cu * .4 + (g === 'explore' ? .55 : 0) + (s.job === 'sailor' ? .3 : 0), 'Тэнгэрийн хаяаны цаана юу байгааг мэдмээр байна');
   const P = powOf(s);
@@ -139,6 +133,7 @@ function think(s) {
   if (s.job === 'scholar' || s.job === 'mage' || s.job === 'smith' || g === 'lore') add('invent', cu * .55 + (g === 'lore' ? .5 : 0), 'Нэг зүйлийг нээхэд ойрхон байна');
   if (t.sor > 60) add('migrate', .3 + (1 - br) * .4, `${t.n} хараал, уй гашууд дарагджээ`);
   if (s.job === 'ruler') { for (const q of o) q[1] *= .4; add('rule', .9 + am * .4, 'Улс орон намайг хүлээж байна'); }
+  deepThink(s, add, P, A, L);
   for (const q of o) q[3] === undefined && (q[3] = 0);
   let top = o.map(q => [q, q[1] * (.72 + rnd() * .56) * (q[0] === s.act ? .85 : 1)]).sort((a, b) => b[1] - a[1]);
   const c = top[0][0]; s.why = top.slice(0, 3).map(q => [q[0][0], Math.round(q[0][1] * 100), q[0][2]]); begin(s, c[0], c[3]);
@@ -161,7 +156,7 @@ function finish(s) {
     case 'work': { s.gold += 2 + s.p[5] * 2; n.gold += .25; if (s.job === 'priest') t.sor -= 1.5; if (s.job === 'hunter') s.pow += .3; if (s.job === 'scholar') n.tech.craft += .0004; if (s.job === 'smith') n.tech.war += .0004; if (s.job === 'farmer' || s.job === 'herder') { n.tech.agri += .0001; t.folk *= 1.0006; } if (s.job === 'artist') { t.sor -= 1; if (chance(.008)) { s.fame += 12; n.stab = Math.min(100, n.stab + 3); rem(s, 'Амьдралынхаа бүтээлийг дуусгалаа.', 20); log('soul', `${full(s)} ${dat(t.n)} ${pick(['туульс', 'хөшөө', 'уран зураг', 'дуурь', 'сүм', 'үлгэрийн ном'])} туурвилаа: «${pick(['Модны Дуулал', 'Үнс ба Сарнай', 'Живсэн Тив', 'Сүүлчийн Өвөл', 'Хаадын Нойр', 'Бүтээгчид Бичсэн Захиа', 'Нүүдэл', 'Хоёр Сар'])}»`, { ...pos(s), s: s.id }); } } break; }
     case 'train': s.pow += (.25 + s.st * .22) * (s.goal === 'power' ? 1.4 : 1) * (s.pow > 130 ? .12 : s.pow > 80 ? .3 : 1); if (s.goal === 'power' && s.pow > 150 && !s.leg) { s.leg = 1; s.fame += 30; rem(s, 'Миний зиндаанд хүрэх хүн цөөхөн үлджээ.', 20); log('magic', `${full(s)} домогт зиндаанд хүрлээ. Хүч ${Math.round(powOf(s))}`, { ...pos(s), s: s.id, big: 1 }); } break;
     case 'love': { const q = soul(s.d); if (!q || q.sp || s.sp || q.home !== s.home) break; let v = (s.rel[q.id] || 0) + 14 + Math.round(12 * (1 - Math.abs(s.p[2] - q.p[2]) - Math.abs(s.p[3] - q.p[3]) * .5)); s.rel[q.id] = v; q.rel[s.id] = (q.rel[s.id] || 0) + 10 + ri(-6, 8);
-      if (v > 50 && q.rel[s.id] > 25) { s.sp = q.id; q.sp = s.id; rem(s, `${com(full(q))} гэрлэлээ.`, 30); rem(q, `${com(full(s))} гэрлэлээ.`, 30); if (s.fame + q.fame > 50 || s.job === 'ruler' || q.job === 'ruler') log('soul', `${titleOf(s)}${full(s)}, ${titleOf(q)}${full(q)} нар хуримаа хийлээ`, { ...pos(t), s: s.id }); } else if (q.rel[s.id] < -5) { rem(s, `${q.n} надаас татгалзлаа.`, -18); s.rel[q.id] = -5; } break; }
+      if (v > 50 && q.rel[s.id] > 25) { s.sp = q.id; q.sp = s.id; wed(s, q); rem(s, `${com(full(q))} гэрлэлээ.`, 30); rem(q, `${com(full(s))} гэрлэлээ.`, 30); if (s.fame + q.fame > 50 || s.job === 'ruler' || q.job === 'ruler') log('soul', `${titleOf(s)}${full(s)}, ${titleOf(q)}${full(q)} нар хуримаа хийлээ`, { ...pos(t), s: s.id }); } else if (q.rel[s.id] < -5) { rem(s, `${q.n} надаас татгалзлаа.`, -18); s.rel[q.id] = -5; } break; }
     case 'friend': { const m = R.byHome.get(s.home).filter(q => q !== s); if (!m.length) break; const q = pick(m), c = 10 - (Math.abs(s.p[2] - q.p[2]) + Math.abs(s.p[6] - q.p[6]) + Math.abs(s.p[4] - q.p[4])) * 12 - (chance(s.p[7] * .2) ? 15 : 0), v = clamp((s.rel[q.id] || 0) + c, -100, 100), was = s.rel[q.id] || 0; s.rel[q.id] = v; q.rel[s.id] = clamp((q.rel[s.id] || 0) + c * .8, -100, 100); s.mood = clamp(s.mood + c * .6, 0, 100);
       if (was < 40 && v >= 40) { rem(s, `${full(q)} миний жинхэнэ найз боллоо.`, 10); } if (was > -40 && v <= -40) { rem(s, `${com(full(q))} би хэзээ ч эвлэрэхгүй.`, -8); if (s.p[7] > .7) s.foe = q.id; }
       if (v > 50 && q.goal !== s.goal && chance(.06) && q.goal !== 'revenge' && q.job !== 'ruler') { q.goal = s.goal; rem(q, `${s.n} миний бодлыг өөрчиллөө. Одоо би ${GOALS[s.goal].toLowerCase()} замыг сонгоно.`); }
@@ -176,8 +171,9 @@ function finish(s) {
     case 'revenge': { const f = soul(s.d); if (f && dist(s, f) < 30) { const w = duel(s, f, .75); if (w === s) { s.foe = 0; s.goal = pickGoal(s); rem(s, 'Дууслаа. Гэвч тайвширсангүй.', 0); } if (s.fame > 20 || f.fame > 20) log('soul', `${com(full(f))} өстэй ${full(s)} түүнийг олж тулалдлаа. Ялагч: ${full(w)}`, { ...pos(s), s: w.id }); } else if (f) { go(s, f.x, f.y); s.until = G.t + 4; return; } break; }
     case 'found': if (s.fx && Math.hypot(s.x - s.fx, s.y - s.fy) < 20 && !G.towns.some(q => Math.hypot(q.x - s.fx, q.y - s.fy) < 42)) { const f = Math.min(900, t.folk * .12); t.folk -= f; const q = mkTown(s.fx, s.fy, s.k, s.c, f); moveHome(s, q); const sp = soul(s.sp); if (sp && sp.job !== 'ruler') moveHome(sp, q); s.fame += 18; rem(s, `${acc(q.n)} байгууллаа. Энэ газар намайг санах болно.`, 25); log('state', `${full(s)} ${BIOME[biomeAt(q.x, q.y)][0].toLowerCase()} дунд ${q.n} суурийг үндэслэлээ (${n.short})`, { ...pos(q), s: s.id, n: n.id }); } s.fx = 0; break;
     case 'raid': { const q = town(s.d); if (q && dist(s, q) < 22) { const guard = (R.byHome.get(q.id) || []).filter(z => z.job === 'warrior' && dist(z, q) < 40)[0]; if (guard && chance(.5)) { const w = duel(s, guard, .5); if (w === guard) guard.fame += 4; } else { const g = ri(8, 30); s.gold += g; s.fame += 3; s.bounty = (s.bounty || 0) + g * 1000; nat(q.k).gold -= g * .5; q.sor += 3; rem(s, `${acc(q.n)} дээрэмдлээ. Шагналт үнэ: ${s.bounty.toLocaleString('en')}.`); if (s.job !== 'outlaw' && s.job !== 'ruler') s.job = 'outlaw'; if (s.bounty > 150000 && !s.pk) { s.pk = 1; s.fame += 30; log('soul', `«Далайн хаан» гэж цоллуулсан ${gen(full(s))} толгойд ${s.bounty.toLocaleString('en')} алт зарлалаа`, { ...pos(s), s: s.id, big: 1 }); } } } break; }
-    case 'invent': { const k = s.job === 'mage' ? 'magic' : s.job === 'smith' ? pick(['craft', 'war']) : pick(['agri', 'sail', 'craft', 'magic']); if (n) advance(n, k, .0018 * (.5 + s.p[3]) / (1 + n.tech[k] * .3), s); s.pow += s.job === 'mage' ? .6 : .1; break; }
+    case 'invent': { const k = s.job === 'mage' ? 'magic' : s.job === 'smith' ? pick(['craft', 'war']) : pick(['agri', 'sail', 'craft', 'magic']); if (n) advance(n, k, .0018 * (has(s, 'genius') ? 2.2 : 1) * (.5 + s.p[3]) / (1 + n.tech[k] * .3), s); s.pow += s.job === 'mage' ? .6 : .1; break; }
     case 'rule': s.fame += .2; n.stab = clamp(n.stab + (s.p[2] - .35) * 2, 0, 100); break;
+    case 'vow': case 'crew': deepFinish(s); if (s.crew) return; break;
     case 'rest': s.mood = clamp(s.mood + 5, 0, 100); break;
   }
   if (s.dead) return;
@@ -197,9 +193,9 @@ function advance(n, k, v, s) { const a = Math.floor(n.tech[k]); if (a >= 6) retu
 // ---------- Мангас, хараал ----------
 function mkMon(type, x, y, n, mul = 1) { const M = MON[type], m = { id: ++G.ids, type, x, y, tx: x, ty: y, pow: M.pow * mul * (.8 + rnd() * .5), n: n || (type === 'curse' ? `${pick(['Уй', 'Айдас', 'Хилэн', 'Атаа', 'Мартагдсан'])} хараал` : `${M.n} ${pick(MONNAMES)}`), mon: 1, born: G.t, k: 0 }; m.hp = m.pow; G.mons.push(m); return m; }
 function fightMon(s, m) {
-  const P = powOf(s) * (ELEM[s.el].beats === (m.type === 'dragon' ? 'fire' : 'dark') || (s.el === 'water' && m.type === 'dragon') ? 1.3 : 1); m.hp -= P * (.35 + rnd() * .5); effect('clash', m.x, m.y, ELEM[s.el].c);
-  if (m.hp <= 0) { G.mons = G.mons.filter(z => z !== m); s.fame += m.pow * .22; s.pow += m.pow * .07; s.gold += m.pow * .4; rem(s, `${acc(m.n)} дарлаа.`, 20); const g = G.guilds.find(g => g.id === s.guild); if (g) g.fame += m.pow * .1; log('magic', `${full(s)}${g ? ` («${g.n}»)` : ''} ${acc(m.n)} ялав`, { ...pos(m), s: s.id, big: m.pow > 120 }); if (m.type === 'demon') { s.fame += 100; log('magic', `Харанхуйн эрин дуусав. ${full(s)} ертөнцийн аврагч гэж өргөмжлөгдлөө`, { s: s.id, big: 1 }); for (const t of G.towns) t.sor *= .5; } }
-  else if (chance(clamp(m.pow / (m.pow + P * 2.4)) * .5)) { m.k++; kill(s, `${com(m.n)} тулалдаж амь үрэгдсэн`); } else { rem(s, `${acc(m.n)} шархдуулаад ухарлаа.`); s.pow += 1.5; }
+  const P0 = powOf(s), P = P0 * techMul(s, P0, m.pow) * (ELEM[s.el].beats === (m.type === 'dragon' ? 'fire' : 'dark') || (s.el === 'water' && m.type === 'dragon') ? 1.3 : 1); m.hp -= P * (.35 + rnd() * .5); effect('clash', m.x, m.y, ELEM[s.el].c);
+  if (m.hp <= 0) { G.mons = G.mons.filter(z => z !== m); s.fame += m.pow * .22; s.pow += m.pow * .07; s.gold += m.pow * .4; rem(s, `${acc(m.n)} дарлаа.`, 20); const g = G.guilds.find(g => g.id === s.guild); if (g) g.fame += m.pow * .1; if (m.type === 'dragon') gain(s, 'slayer'); domain(s); log('magic', `${full(s)}${g ? ` («${g.n}»)` : ''} ${acc(m.n)} ялав${techStr(s)}`, { ...pos(m), s: s.id, big: m.pow > 120 }); if (m.type === 'demon') { s.fame += 100; log('magic', `Харанхуйн эрин дуусав. ${full(s)} ертөнцийн аврагч гэж өргөмжлөгдлөө`, { s: s.id, big: 1 }); for (const t of G.towns) t.sor *= .5; } }
+  else if (chance(clamp(m.pow / (m.pow + P * 2.4)) * .5 * saveMul(s))) { m.k++; kill(s, `${com(m.n)} тулалдаж амь үрэгдсэн`); } else { rem(s, `${acc(m.n)} шархдуулаад ухарлаа.`); s.pow += 1.5; }
 }
 function monsters() {
   for (const m of G.mons) {
@@ -231,7 +227,8 @@ function govern(n) {
   for (const o of others) { const v = relN(n, o); if (v > 32 && n.ally.length < 3 && o.ally.length < 3 && !n.ally.includes(o.id)) add(.3 + v / 200 + (wr.length ? .25 : 0), `${o.short} найдвартай. Холбоо байгуулъя`, () => { n.ally.push(o.id); o.ally.push(n.id); setRel(n, o, v + 20); log('state', `${n.short}, ${o.short} холбоо байгууллаа`, { n: n.id, ...pos(cap) }); hist(n, `${com(o.short)} холбоотон болов`); hist(o, `${com(n.short)} холбоотон болов`); }); if (v < 5 && n.ally.includes(o.id)) { n.ally = n.ally.filter(i => i !== o.id); o.ally = o.ally.filter(i => i !== n.id); log('state', `${com(o.short)} байгуулсан холбоог ${n.short} цуцаллаа`, { n: n.id }); } }
   if (n.gold > 60) { const w = ts.slice().sort((a, b) => a.wal - b.wal)[0]; add(.3 + (1 - br) * .25 + (wr.length ? .2 : 0), `${gen(w.n)} хэрмийг бэхжүүлнэ`, () => { w.wal = Math.min(6, w.wal + 1); n.gold -= 40; }); add(.3 + cu * .5, 'Мэдлэг бол ирээдүйн зэвсэг. Академид алт өгнө', () => { n.gold -= 45; advance(n, pick(['magic', 'craft', 'war', 'agri', 'sail']), .05); }); add(.2 + ki * .5 + (n.stab < 45 ? .4 : 0), 'Ард түмэндээ наадам хийж өгье', () => { n.gold -= 40; n.stab = Math.min(100, n.stab + 14); for (const t of ts) { t.sor *= .75; t.loy = Math.min(100, t.loy + 8); } if (chance(.25)) log('state', `${titleOf(r)}${full(r)} ${dat(cap.n)} их наадам хийлээ`, { ...pos(cap), n: n.id }); }); }
   for (const o of others) if (relN(n, o) < -35 && !atWar(n.id, o.id) && ki > .5 && n.gold > 40) { add(.25 + ki * .3, `${com(o.short)} эвлэрэхгүй бол дайн гарна. Элч илгээе`, () => { n.gold -= 20; setRel(n, o, relN(n, o) + 30); }); break; }
-  const su = r.ch.map(soul).find(s => s && !s.sp && ageOf(s) >= race(s).adult); if (su && C.succ === 'blood') for (const o of others) { const q = soul(o.ruler)?.ch.map(soul).find(s => s && !s.sp && s.sx !== su.sx && ageOf(s) >= race(s).adult); if (q && relN(n, o) > -20) { add(.55, `${gen(su.n)} гэрлэлтээр ${com(o.short)} ураг барилдана`, () => { su.sp = q.id; q.sp = su.id; const go1 = su.sx === 'f' ? su : q, to = go1 === su ? q : su; moveHome(go1, town(to.home)); rem(su, `Төрийн эрхээр ${com(full(q))} гэрлэлээ.`, ri(-15, 15)); rem(q, `Төрийн эрхээр ${com(full(su))} гэрлэлээ.`, ri(-15, 15)); setRel(n, o, relN(n, o) + 35); log('state', `Ураг барилдсан холбоо: ${full(su)} (${n.short}), ${full(q)} (${o.short})`, { ...pos(cap), s: su.id, n: n.id, big: 1 }); }); break; } }
+  const su = r.ch.map(soul).find(s => s && !s.sp && ageOf(s) >= race(s).adult); if (su && C.succ === 'blood') for (const o of others) { const q = soul(o.ruler)?.ch.map(soul).find(s => s && !s.sp && s.sx !== su.sx && ageOf(s) >= race(s).adult); if (q && relN(n, o) > -20) { add(.55, `${gen(su.n)} гэрлэлтээр ${com(o.short)} ураг барилдана`, () => { su.sp = q.id; q.sp = su.id; wed(su, q); const go1 = su.sx === 'f' ? su : q, to = go1 === su ? q : su; moveHome(go1, town(to.home)); rem(su, `Төрийн эрхээр ${com(full(q))} гэрлэлээ.`, ri(-15, 15)); rem(q, `Төрийн эрхээр ${com(full(su))} гэрлэлээ.`, ri(-15, 15)); setRel(n, o, relN(n, o) + 35); log('state', `Ураг барилдсан холбоо: ${full(su)} (${n.short}), ${full(q)} (${o.short})`, { ...pos(cap), s: su.id, n: n.id, big: 1 }); }); break; } }
+  deepGovern(n, r, others, add, my);
   add(.28, 'Юу ч яарахгүй. Ажиглаж хүлээе', () => { });
   opt.sort((a, b) => b[0] - a[0]); n.think = opt[0][1]; n.alts = opt.slice(1, 3).map(o => o[1]); opt[0][2]();
 }
@@ -249,7 +246,7 @@ function armies() {
     const d = dist(a, t), sp = biomeAt(a.x, a.y) < 2 ? 4 + n.tech.sail * .6 : biomeAt(a.x, a.y) === 12 ? 2 : 4; if (d > 8) { a.x += (t.x - a.x) / d * sp; a.y += (t.y - a.y) / d * sp; } const l = soul(a.ld); if (l) { l.x = a.x; l.y = a.y; l.tx = a.x; l.ty = a.y; l.until = G.t + 3; }
     const foe = G.armies.find(b => b.sz > 0 && b !== a && dist(a, b) < 15 && atWar(a.k, b.k)); const w = G.wars.find(w => (w.a === a.k && w.b === (foe ? foe.k : a.e)) || (w.b === a.k && w.a === (foe ? foe.k : a.e)));
     if (foe) { const A = armyStr(a), B = armyStr(foe), la = a.sz * .14 * clamp(B / A, .3, 2), lb = foe.sz * .14 * clamp(A / B, .3, 2); a.sz -= la; foe.sz -= lb; if (w) w.dead += la + lb; G.stat.war += la + lb; effect('clash', a.x, a.y, '#fff'); const l2 = soul(foe.ld); if (l && l2 && chance(.08)) { const v = duel(l, l2, .55); log('war', `Тулааны талбарт ${full(l)}, ${full(l2)} нар нүүр тулав. Ялагч: ${full(v)}`, { ...pos(a), s: v.id }); } for (const [p, q] of [[a, foe], [foe, a]]) if (p.sz < 60) { p.sz = 0; if (w) w.sc += (w.a === q.k ? 1.5 : -1.5); const v = soul(q.ld); if (v) { v.fame += 10; rem(v, `${gen(nat(p.k).short)} армийг бут цохилоо.`, 15); } log('war', `${nat(q.k).short} ${v ? `(${full(v)}) ` : ''}${gen(nat(p.k).short)} армийг бут цохилоо`, { ...pos(q), n: q.k }); nat(p.k).wes += .25; } }
-    else if (d < 12) { const o = nat(t.k), df = (t.folk * .045 + 50) * (1 + t.wal * .22) * (1 + o.tech.war * .25) * RACES[CULT[o.c].race].pow * (t.id === o.cap ? 1.4 : 1) * (CULT[t.c].rising && o.c === t.c ? 1.9 : 1), A = armyStr(a); a.sz -= a.sz * .07 * clamp(df / A, .2, 2.5); t.folk *= .988; t.sor += 1.2; t.sg = (t.sg || 0) + A / (A + df); if (w) w.dead += a.sz * .05; if (chance(.4)) effect('fire', t.x, t.y, '#ff7a3c'); if (a.sz < 50) { a.sz = 0; n.wes += .3; t.sg = 0; if (w) w.sc += w.a === o.id ? 1.5 : -1.5; log('war', `${t.n} бүслэлтийг тэсэн давлаа. ${gen(n.short)} арми сарнив`, { ...pos(t), n: o.id }); } else if (t.sg > 5) { t.sg = 0; t.wal = Math.max(0, t.wal - 1); t.loy = 30; t.sor += 15; if (w) w.sc += w.a === n.id ? 3 : -3; a.sz *= .8; log('war', `${n.short} ${acc(t.n)} ${abl(o.short)} булаан авлаа${l ? `. Жанжин: ${full(l)}` : ''}`, { ...pos(t), n: n.id, big: t.id === o.cap }); if (l) { l.fame += 18; rem(l, `${gen(t.n)} хаалгыг нээлээ.`, 20); } hist(n, `${acc(t.n)} эзлэв`); hist(o, `${acc(t.n)} алдав`); if (townsOf(o).length === 1 && chance(o.orig ? .82 : .5)) { const g = Math.max(0, o.gold * .7); o.gold -= g; n.gold += g; t.loy = 70; if (w) peace(w, `${o.short} алба гувчуур төлж бууж өгөв`); } else takeTown(t, n); } }
+    else if (d < 12) { const o = nat(t.k), df = (t.folk * .045 + 50) * (1 + t.wal * .22) * (1 + o.tech.war * .25) * RACES[CULT[o.c].race].pow * (t.id === o.cap ? 1.4 : 1) * (CULT[t.c].rising && o.c === t.c ? 1.9 : 1), A = armyStr(a); a.sz -= a.sz * .07 * clamp(df / A, .2, 2.5); t.folk *= .988; t.sor += 1.2; t.sg = (t.sg || 0) + A / (A + df); if (w) w.dead += a.sz * .05; if (chance(.4)) effect('fire', t.x, t.y, '#ff7a3c'); if (a.sz < 50) { a.sz = 0; n.wes += .3; t.sg = 0; if (w) w.sc += w.a === o.id ? 1.5 : -1.5; log('war', `${t.n} бүслэлтийг тэсэн давлаа. ${gen(n.short)} арми сарнив`, { ...pos(t), n: o.id }); } else if (t.sg > 5) { t.sg = 0; t.wal = Math.max(0, t.wal - 1); t.loy = 30; t.sor += 15; if (w) w.sc += w.a === n.id ? 3 : -3; a.sz *= .8; log('war', `${n.short} ${acc(t.n)} ${abl(o.short)} булаан авлаа${l ? `. Жанжин: ${full(l)}` : ''}`, { ...pos(t), n: n.id, big: t.id === o.cap }); if (l) { l.fame += 18; rem(l, `${gen(t.n)} хаалгыг нээлээ.`, 20); } hist(n, `${acc(t.n)} эзлэв`); hist(o, `${acc(t.n)} алдав`); if (townsOf(o).length === 1 && chance(o.orig && CULT[o.c]?.rising ? 1 : o.orig ? .82 : .5)) { const g = Math.max(0, o.gold * .7); o.gold -= g; n.gold += g; t.loy = 70; if (w) peace(w, `${o.short} алба гувчуур төлж бууж өгөв`); } else takeTown(t, n); } }
   }
   for (const a of G.armies) if (a.sz <= 0) { const l = soul(a.ld); if (l) { l.lead = 0; l.act = 'home'; const t = town(l.home); if (t) go(l, t.x, t.y); l.until = G.t + 1; if (a.sz === 0 && chance(.3)) kill(l, 'тулааны талбарт унасан'); } if (a.sz < 0) { const h = town(a.home); if (h && h.k === a.k) h.folk -= a.sz; } }
   G.armies = G.armies.filter(a => a.sz > 0);
@@ -257,8 +254,8 @@ function armies() {
 
 // ---------- Ариун Аягын дайн ----------
 function grail() {
-  const g = G.grail; if (!g) { if (year() > 20 && year() % 60 === 30 && G.t % TPY === 10 && !G.law.noKill) { const used = {}, h = []; for (const s of G.souls.filter(s => !s.dead && ageOf(s) >= race(s).adult && s.job !== 'ruler').sort((a, b) => powOf(b) - powOf(a))) { if ((used[s.k] || 0) >= 1) continue; used[s.k] = 1; h.push(s.id); if (h.length === 7) break; } if (h.length === 7) { G.grail = { h, out: [] }; log('magic', `Ариун Аягын дайн эхэллээ! Долоон баатар дуудагдав: ${h.map(nameOf).join(', ')}`, { x: CX, y: CY, big: 1 }); for (const i of h) { const s = soul(i); s.act = 'grail'; s.fame += 10; go(s, CX + ri(-40, 40), CY + ri(50, 90)); s.until = G.t + 900; rem(s, 'Ариун Аяга намайг дуудлаа. Ганц хүсэл биелнэ.', 10); } } } return; }
-  g.h = g.h.filter(alive); if (g.h.length > 1) { if (G.t % 8 === 0) { const a = soul(pick(g.h)), b = soul(pick(g.h.filter(i => i !== a.id))); if (dist(a, CO) < 140 && dist(b, CO) < 140) { a.x = b.x + 6; a.y = b.y; const w = duel(a, b, .5), l = w === a ? b : a; g.h = g.h.filter(i => i !== l.id); if (alive(l.id)) { l.act = 'home'; l.until = G.t + 1; const t = town(l.home); if (t) go(l, t.x, t.y); } log('magic', `Аягын дайн: ${full(w)} ${acc(full(l))} ялав. ${g.h.length} баатар үлдлээ`, { ...pos(w), s: w.id }); } } return; }
+  const g = G.grail; if (!g) { if (year() > 20 && year() % 60 === 30 && G.t % TPY === 10 && !G.law.noKill) { const used = {}, h = []; for (const s of G.souls.filter(s => !s.dead && ageOf(s) >= race(s).adult && s.job !== 'ruler' && !s.lead).sort((a, b) => powOf(b) - powOf(a))) { if ((used[s.k] || 0) >= 1) continue; used[s.k] = 1; h.push(s.id); if (h.length === 7) break; } if (h.length === 7) { G.grail = { h, out: [] }; log('magic', `Ариун Аягын дайн эхэллээ! Долоон баатар дуудагдав: ${h.map(nameOf).join(', ')}`, { x: CX, y: CY, big: 1 }); for (const i of h) { const s = soul(i); s.act = 'grail'; s.fame += 10; go(s, CX + ri(-40, 40), CY + ri(50, 90)); s.until = G.t + 900; rem(s, 'Ариун Аяга намайг дуудлаа. Ганц хүсэл биелнэ.', 10); } } } return; }
+  g.h = g.h.filter(alive); if (g.h.length > 1) { if (G.t % 8 === 0) { const a = soul(pick(g.h)), b = soul(pick(g.h.filter(i => i !== a.id))); if (dist(a, CO) < 140 && dist(b, CO) < 140) { a.x = b.x + 6; a.y = b.y; const w = duel(a, b, .5), l = w === a ? b : a; g.h = g.h.filter(i => i !== l.id); if (alive(l.id)) { l.act = 'home'; l.until = G.t + 1; const t = town(l.home); if (t) go(l, t.x, t.y); } log('magic', `Аягын дайн: ${full(w)}${techStr(w)} ${acc(full(l))} ялав. ${g.h.length} баатар үлдлээ`, { ...pos(w), s: w.id }); } } return; }
   const s = soul(g.h[0]); G.grail = null; if (!s) return; s.fame += 80; s.act = 'home'; s.until = G.t + 1; const n = nat(s.k); let w;
   if (s.p[2] > .62) { w = 'ертөнцөд энх тайван'; G.wars.slice().forEach(z => peace(z, 'Ариун Аягын хүсэл')); for (const t of G.towns) t.sor *= .3; }
   else if (s.goal === 'throne' || s.p[0] > .68) { w = 'хаан ширээ'; const r = soul(n.ruler); if (r) { r.job = 'outlaw'; r.foe = s.id; } crown(n, s, 'Ариун Аягын хүсэл'); } else if (s.p[3] > .6) { w = 'эцэсгүй мэдлэг'; for (const k in n.tech) advance(n, k, 1, s); } else { w = 'хязгааргүй хүч'; s.pow += 90; }
@@ -275,7 +272,7 @@ function tick() {
     if (s.job === 'child') { if (ageOf(s) >= race(s).adult) { grow(s); s.until = T + 2; } continue; }
     if (T >= s.until && !s.lead && !(faraway[s.act] && d0 > 8)) { if (s.act === 'grail') continue; finish(s); }
   }
-  armies(); monsters(); grail();
+  armies(); crews(); storms(); monsters(); grail();
   if (T % 4 === 0) monthly(); if (T % TPY === 0) yearly();
   if (T % 48 === 0) G.souls = G.souls.filter(s => !s.dead);
   if (R.reland === 1 && T % TPY === 0) { reland(); R.seaMoved = 1; }
@@ -284,15 +281,16 @@ function tick() {
 function monthly() {
   const m = moy(), alv = G.souls.length; R.nc = {}; R.nt = {}; for (const s of G.souls) if (!s.dead) R.nc[s.k] = (R.nc[s.k] || 0) + 1; for (const t of G.towns) R.nt[t.k] = (R.nt[t.k] || 0) + 1; if (!(T4() % 3)) musters();
   for (const n of alivNats()) if (n.id % 12 === m) govern(n);
-  for (const s of G.souls) { if (s.dead) continue; const a = ageOf(s), L = race(s); if (!G.law.immortal) { const q = a / L.life; if (q > .72 && chance((q - .72) ** 2 * .22)) { kill(s, 'өндөр наслан'); continue; } if (chance(s.job === 'ruler' ? .00004 : .00022)) { kill(s, pick(['халууралт өвчнөөр', 'осолд', 'үл мэдэгдэх өвчнөөр'])); continue; } } s.mood += (55 - s.mood) * .03;
+  for (const s of G.souls) { if (s.dead) continue; const a = ageOf(s), L = race(s); if (!G.law.immortal) { const q = a / (L.life * (s.lf || 1)); if (q > .72 && chance((q - .72) ** 2 * .22)) { kill(s, 'өндөр наслан'); continue; } if (chance((s.job === 'ruler' ? .00004 : .00022) * (has(s, 'lucky') ? .1 : has(s, 'frail') ? 6 : 1))) { kill(s, pick(['халууралт өвчнөөр', 'осолд', 'үл мэдэгдэх өвчнөөр'])); continue; } } s.mood += (55 - s.mood) * .03;
     if (s.sx === 'f' && s.sp && a < L.life * .58 && a >= L.adult && s.ch.length < 7) { const f = soul(s.sp); if (f && f.home === s.home && alv < G.law.cap && (R.nc[s.k] || 0) < 26 + (R.nt[s.k] || 0) * 9 && chance(.021 * L.fert * G.law.fert)) { const c = mkSoul({ home: s.home, fa: f.id, mo: s.id }); s.ch.push(c.id); f.ch.push(c.id); rem(s, `${c.n} төрлөө. ${c.sx === 'm' ? 'Хүү' : 'Охин'} минь.`, 20); rem(f, `${c.n} төрлөө. ${c.sx === 'm' ? 'Хүү' : 'Охин'} минь.`, 20); c.mem.push([G.t, `${town(c.home).n}-д төрсөн. Эцэг ${f.n}, эх ${s.n}.`]); if (s.job === 'ruler' || f.job === 'ruler') log('soul', `${dat(nat(s.k).short)} ордны хүүхэд мэндэллээ: ${full(c)}`, { ...pos(s), s: c.id }); G.stat.births++; } } }
+  deepMonth();
   for (const t of G.towns) { const n = nat(t.k), cap = 2200 * t.fert * (1 + n.tech.agri * .55) * (t.id === n.cap ? 3.2 : 1) * (t.sea ? 1.25 : 1) * (1 + n.tech.craft * .2) * (G.winter ? (R.temp[cellAt(t.x, t.y)] < .45 ? .45 : .8) : 1) + 500, g = t.folk < cap ? .0042 * G.law.fert : .006; t.folk += t.folk * g * (1 - t.folk / cap) * (t.sor > 60 ? .4 : 1); t.folk = Math.max(t.folk, 60); t.sor = clamp(t.sor * .986 + .16 * G.law.mon + (n.stab < 30 ? 1 : 0) + (warsOf(n).length ? .35 : 0) + (t.loy < 40 ? .5 : 0), 0, 100); t.loy = clamp(t.loy + (t.c === n.c ? .5 : -.42 + (soul(n.ruler)?.p[2] || 0) * .5 - Math.max(0, (R.nt[n.id] || 0) - 8) * .05) + (n.stab - 50) / 150 - (t.sor > 50 ? .6 : 0), 0, 100);
     if (t.sor > 55 && chance(.05 * G.law.mon) && G.mons.length < 22) { t.sor -= 30; const c = mkMon('curse', t.x + 14, t.y + 8, null, 1 + year() / 300); log('magic', `${gen(t.n)} ард түмний уй гашуугаас «${c.n}» төрлөө`, pos(t)); }
     if (t.loy < 18 && t.id !== n.cap && chance(.06) && alivNats().length < 32) { const l = (R.byHome.get(t.id) || []).filter(s => ageOf(s) > 15).sort((a, b) => b.p[0] + b.fame / 80 - a.p[0] - a.fame / 80)[0] || mkSoul({ home: t.id, age: 26 }); secede(n, t, l, `${n.short} засаглалын дарлал`); } }
 }
 const T4 = () => G.t / 4 | 0;
 function yearly() {
-  const Y = year(), L = G.law; for (const s of G.souls) { s.fame *= .975; if (s.gold > 400) s.gold *= .97; } for (const n of alivNats()) for (const k in n.tech) n.tech[k] = Math.min(6, n.tech[k]); for (const n of alivNats()) { const ts = townsOf(n); let c = 0; for (const t of ts) c += (R.byHome.get(t.id) || []).length; if (c < 14 + ts.length * 5 && G.souls.length < L.cap * 1.05 && ts.length) for (let i = 0; i < 3; i++) { const t = pick(ts), s = mkSoul({ home: t.id, age: RACES[CULT[t.c].race].adult + ri(0, 8) }); rem(s, `${gen(t.n)} жирийн айлаас гарлаа.`); } }
+  deepYear(); const Y = year(), L = G.law; for (const s of G.souls) { s.fame *= .975; if (s.gold > 400) s.gold *= .97; } for (const n of alivNats()) for (const k in n.tech) n.tech[k] = Math.min(6, n.tech[k]); for (const n of alivNats()) { const ts = townsOf(n); let c = 0; for (const t of ts) c += (R.byHome.get(t.id) || []).length; if (c < 14 + ts.length * 5 && G.souls.length < L.cap * 1.05 && ts.length) for (let i = 0; i < 3; i++) { const t = pick(ts), s = mkSoul({ home: t.id, age: RACES[CULT[t.c].race].adult + ri(0, 8) }); rem(s, `${gen(t.n)} жирийн айлаас гарлаа.`); } }
   G.hist.push([Y, Math.round(G.towns.reduce((a, t) => a + t.folk, 0)), G.souls.length, G.wars.length]); if (G.hist.length > 600) G.hist.shift();
   if (chance(.35 * L.mon) && G.mons.length < 20) { const ty = pick(['worm', 'kraken', 'giant', 'dragon', 'worm', 'giant']); for (let i = 0; i < 300; i++) { const x = ri(30, W - 30), y = ri(30, H - 30), b = biomeAt(x, y); if ((ty === 'worm' && b === 10) || (ty === 'kraken' && b === 0) || (ty === 'giant' && b === 3) || (ty === 'dragon' && (b === 12 || b === 13))) { const m = mkMon(ty, x, y, null, 1 + Y / 500); if (ty === 'dragon') log('magic', `${m.n} ${BIOME[b][0].toLowerCase()} дундаас нислээ`, { x, y, big: 1 }); break; } } }
   if (G.winter) { if (--G.winter <= 0) { G.winter = 0; log('world', 'Урт Өвөл дууслаа. Анхны цэцэг дэлгэрэв', { big: 1 }); } } else if (chance(.014 * L.dis)) { G.winter = ri(3, 7); log('world', `Урт Өвөл эхэллээ. Мэргэд ${G.winter} жил үргэлжилнэ гэнэ. Мөсөн аваргууд өмнө зүг хөдлөв`, { x: CX, y: 100, big: 1 }); for (let i = 0; i < 3; i++) { const p = { x: ri(600, 1050), y: ri(90, 190) }; if (isLand(p.x, p.y)) mkMon('giant', p.x, p.y, null, 1.3); } }
@@ -315,9 +313,9 @@ function newWorld(seed) {
   DUNGEONS.forEach((d, i) => { G.dung ||= []; const P = [[820, 95], [1455, 640], [440, 850], [600, 345], [1240, 930], [1260, 400], [640, 905], [1380, 380], [1400, 790], [880, 905]].map(q => ({ x: q[0], y: q[1] }))[i]; let p = P; for (let j = 0; j < 200 && !isLand(p.x, p.y); j++) p = { x: P.x + ri(-j, j), y: P.y + ri(-j, j) }; G.dung.push({ id: ++G.ids, n: d, x: p.x, y: p.y, pow: 40 + i * 7 }); });
   G.relics = RELICS.map((r, i) => ({ o: 0, x: 0, y: 0, d: G.dung[i % G.dung.length].id }));
   const q = { x: 450, y: 850 }; for (let i = 0; i < 2; i++) { for (let j = 0; j < 200; j++) { const x = q.x + ri(-90, 90), y = q.y + ri(-90, 90); if (biomeAt(x, y) === 10) { mkMon('worm', x, y); break; } } } mkMon('dragon', VOL.x + 20, VOL.y - 20, 'Луу Игнарок'); mkMon('kraken', 1040, 700); mkMon('kraken', 180, 600); 
-  log('world', `Бүтээгч ертөнцийг эхлүүллээ. Тив, арлуудад ${alivNats().length} улс, ${G.souls.length} сүнс нүдээ нээв`, { x: CX, y: CY, big: 1 }); rebuildOwner();
+  upgrade(); log('world', `Бүтээгч ертөнцийг эхлүүллээ. Тив, арлуудад ${alivNats().length} улс, ${G.souls.length} сүнс нүдээ нээв`, { x: CX, y: CY, big: 1 }); rebuildOwner();
 }
-function loadWorld(d) { G = d; seedNoise(G.seed); buildCells(); reindex(); rebuildOwner(); if (R.fx) R.fx = []; }
+function loadWorld(d) { G = d; seedNoise(G.seed); buildCells(); reindex(); rebuildOwner(); upgrade(); if (R.fx) R.fx = []; }
 
 // ---------- Бүтээгчийн хүч ----------
 function witness(x, y, r, m, mood) { let c = 0; for (const s of G.souls) if (!s.dead && Math.hypot(s.x - x, s.y - y) < r) { rem(s, m, mood); s.p[4] = clamp(s.p[4] + .08); c++; } G.belief = Math.min(100, G.belief + 1 + c * .03); return c; }
