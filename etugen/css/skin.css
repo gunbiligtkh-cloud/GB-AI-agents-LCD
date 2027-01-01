@@ -82,3 +82,4 @@ header{background:linear-gradient(#1b5499f2,#1b549900);border:0;box-shadow:none;
 #scn .dact [data-a=ult]{background:var(--yel);--bb:var(--yb);text-shadow:0 1px 0 #fff8;color:#4a2b02}#scn .dact [data-a=pot]{background:var(--green);--bb:var(--gb)}
 @media(max-height:480px){.tools button{grid-template-columns:32px 1fr;gap:0 8px;padding:8px}.tools svg{width:30px;height:30px;padding:3px}.chips button{padding:4px 10px}}
 #scn .card{z-index:3}
+.dig button{flex:1 1 140px}.dig button small{display:block;font-weight:600;font-size:12.5px;color:inherit;text-shadow:none}
