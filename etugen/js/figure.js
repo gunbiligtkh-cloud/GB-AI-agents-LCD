@@ -80,7 +80,51 @@ const LOOK = Object.fromEntries(`Чингис|brd|1d1512|5aa9d8|g|ct|2c62a8|e7bd
 Ликаон|wld|6a6470|f0c02e|f|kt|4a3f4a|b0a8b8|||5a525f|fur,bare
 Тамамо|lng|f0a8a0|f0b02e||rb|3f5fae|f3e9d8||fan||tails
 Фафнир|lng|e5e0d8|f0702e||pl|7a2a22|e5a93a||great|4a1a1a|wingd
-Мелюзина|lng|d5e6f5|f0c0e0||dr|dff0fb|4f8fd8|||| wingd`.split('\n').map(r => { const a = r.split('|'); return [a[0], { hs: a[1], hc: '#' + a[2], eye: '#' + a[3], be: a[4], o: a[5], a: '#' + a[6], t: '#' + a[7], hat: a[8], w: a[9], cape: a[10] ? '#' + a[10] : '', x: (a[11] || '').trim().split(',') }]; }));
+Мелюзина|lng|d5e6f5|f0c0e0||dr|dff0fb|4f8fd8|||| wingd
+Один|lng|cfd3dc|5fb8ff|l|rb|2a2c44|c9a94a|feath|spear|1c1e30|patch
+Тор|wld|c8402a|7fd8ff||pl|3a3f52|d8b04a||hammer|8a1f2a|big,marks
+Локи|pny|3fa06a|d8ff4a||ct|2f5f46|d8b04a|horn|dagger|1f3a2c|cheek
+Зевс|wld|f0eee6|ffe04a|l|kt|f5efe0|e5b23a|laurel||f5efe0|bare,big,gold
+Посейдон|sht|f0e2a0|5fd0ff||rb|f2f5f7|2f7fb8||spear|2f7fb8|gold
+Аид|sht|e8e6ee|c05fff|g|pl|2a2434|b08a4a|circ|spear|2a1a3a|patch,gold
+Аполлон|crl|f2c84a|ffb02e||kt|fff6e0|f0a82e|laurel|bow|f5d27a|bare,gold
+Арес|spk|3a2226|ff5a3a|f|pl|8a2a26|d8a84a|hopl|great|5a1a1a|bare,big
+Афродита|crl|f5b8c8|6fd8d0||dr|fdeef2|f0b8a0|tiara|||gold
+Гермес|sht|2a2a36|6fe0c0||ct|30323e|e5d9b0|wing|staff||thin
+Сүсаноо|wld|2a3a52|5fd0ff|f|rb|2f5f7a|e5e0d0||nodachi|d8d0b8|marks
+Бишамон|top|1d1a22|ffd04a|m|pl|b5402e|e5b23a|kabu|glaive|f2e6c0|gold
+Шива|top|2a2450|ff7a3a||kt|3f5fb8|f0a83a|circ|spear||bare,marks,gold
+Иштар|lng|15121a|ff5a4a||dr|f8f3ea|e5b23a|tiara|bow||gold
+Эрешкигаль|lng|f0d890|ff4a5a||dr|26202c|c83a3a|tiara|spear|6a1a24|gold
+Анубис|lng|1a1822|ffd04a||kt|201e2a|e5b23a|nemes|khop||bare,gold
+Вельзевул|wld|e6e6f0|ff3a6a||ct|1c1a26|7a3a8a||staff|15131d|thin
+Сиддхарта|top|1d1a2a|ffd88a||rb|f0a040|f6e3b0|circ|staff|e07a2c|gold
+Адам|sht|e8cf7a|5fa8e0||kt|7fae5a|5a8a3a|leaf|||bare
+Жек|sht|b8b4ba|e0503a|m|ct|2f2a38|b8a88a|tophat|dagger|2a2430|patch
+Райдэн|top|1a161a|e0883a||kt|f2ece0|8a2a5a|||5a2a6a|bare,big,ruddy
+Леонид|sht|3a2a22|d8883a|f|pl|a8742e|b3262e|hopl|spear|b3262e|bare,big
+Никола|sht|2a2226|5fe0ff|m|ct|e9e6e0|3f8fd8||hammer||thin
+Окита|pny|e8d8c0|8ab86a||rb|8fd0e8|f5f7fa|band|katana|8fd0e8|thin
+Симо|sht|d8d2c8|9fc8e0||ct|f5f7fa|c8d2da|fur|rifle|f5f7fa|fur
+Кинтоки|spk|f5d23a|4fb0e0||rb|e5b23a|c8352e|circ|axe||big
+Нострадамус|lng|c8b8e8|f0c83a||rb|3a2f5a|e5c24a|mage|book|2a2244|
+Распутин|lng|2a2420|d8ff5a|l|rb|1f1d24|8a7a5a||staff|15131a|thin
+Кухулин|pny|3f6fd0|ff3a3a||tn|2f5fc0|c8d2e0|circ|spear||marks
+Скатах|lng|7a2a5a|ff3a4a||pl|4a2450|b83a5a|veil|spear|2a1a30|
+Диармуд|sht|1f1d24|e0a83a||tn|3f7a5a|c8d0c8||spear||cheek
+Медея|brd|9ab8f0|7a5ad8||rb|5a3a8a|d8b04a|hood|staff|4a2a7a|
+Аталанта|lng|d8e0a0|6fc85a||tn|3f6a4a|d8c88a||bow|2f4a36|tail
+Хирон|lng|8a6a3a|6fb87a||pl|7a6a3a|d8c88a|band|bow|4a6a3a|
+Карна|wld|f2efe8|5fe0ff||pl|e5b23a|c8352e|circ|spear|e0602e|thin,gold
+Аржуна|crl|1a1620|e5e0ff||rb|f8f6f0|3f6fd8|tiara|bow|f8f6f0|gold
+Рама|wld|d8502e|ffb03a||kt|d8402e|e5b23a|circ|sword|f0a040|gold
+Семирамида|lng|14101a|e5c83a||dr|1f1a26|d8a83a|tiara|||gold
+Влад|lng|e6dcc8|d8383a|m|ct|1c1a24|a82a2e|crown|spear|15131a|fur
+Спартак|sht|c8a88a|6f9ae0||kt|8a6a4a|a8a8b0||khop||bare,big,scar
+Нерон|bun|f2cf6a|5fd08a||dr|c8283a|e5c24a|laurel|sword||gold
+Дрейк|lng|e88a9a|4f9fe0||ct|a82a36|e5c24a|bicorn|sabre|7a1f2a|scar
+Астольфо|brd|f5b0c0|b86ae0||pl|f2eef6|d84a7a||lance|f8f4fa|
+Ли|pny|a83a2a|f0b03a|g|rb|2a3040|c8352e||spear||`.split('\n').map(r => { const a = r.split('|'); return [a[0], { hs: a[1], hc: '#' + a[2], eye: '#' + a[3], be: a[4], o: a[5], a: '#' + a[6], t: '#' + a[7], hat: a[8], w: a[9], cape: a[10] ? '#' + a[10] : '', x: (a[11] || '').trim().split(',') }]; }));
 // соёл: хувцас эр/эм, дайчны малгай, дайчны зэвсэг, арьсны өнгө, үсний өнгө, үсний загвар
 const CLO = { mongol: ['ct', 'ct', 'fur', 'sabre bow', 'eec39a e0ad82', '1b1413 2a1d18', 'brd top sht', 'furc'], china: ['rb', 'rb', '', 'jian glaive', 'f3cfa8 e8bd92', '15110f 221a18', 'top lng bun', 'mian'], japan: ['rb', 'rb', 'kabu', 'katana naginata', 'f5d3b0 ebc198', '17131a 2a2026', 'top pny bob', 'eboshi'], viking: ['tn', 'dr', 'nasal', 'axe swsh', 'f7d9c0 eec5a5', 'd9b25a b5622f e5d3a0 6a4a30', 'brd wld sht', 'crown'], spain: ['tn', 'dr', 'morion', 'sword rapier', 'eec09a d9a37a', '2a1c16 4a2e1e', 'sht lng bun', 'crown'], france: ['tn', 'dr', 'feath', 'rapier sword', 'f7d8be edc4a0', 'c99a52 5a3a24 2f2019', 'lng sht crl', 'crown'], england: ['pl', 'dr', 'helm', 'sword bow', 'f8dcc6 efc9ac', 'b5622f d5ad62 4a3324', 'sht lng brd', 'crown'], russia: ['ct', 'dr', 'onion', 'mace axe', 'f9dfcb f0ccb0', 'd5b880 8a6240 3a2a20', 'sht brd', 'mono'], aztec: ['kt', 'dr', 'eagle', 'macu spear', 'c98a5a b5764a', '120e0d 1f1614', 'lng bob top', 'plume'], greek: ['tn', 'dr', 'hopl', 'spear sword', 'f0c8a0 dfae84', '3f2a1c 6a4a2e c99a52', 'crl sht bun', 'laurel'], egypt: ['kt', 'dr', 'nemes', 'khop spear', 'c48e5e a8744a 8a5a38', '120f12', 'bob bld', 'nemes'], arab: ['rb', 'dr', 'turbh', 'sabre spear', 'd9a878 c08c5e', '17110f 2a1d16', 'sht lng', 'turb'], german: ['ct', 'dr', 'pick', 'sabre great', 'f7d8c0 edc2a2', 'd5b46a 6a4a30 33302f', 'sht brd', 'pick'], elf: ['rb', 'dr', 'leaf', 'bow staff', 'fbe8d6 f3dcc0', 'f2e6a8 e6e9ee b5d08a', 'lng brd', 'leaf'], dwarf: ['tn', 'dr', 'dwarf', 'axe hammer', 'e9b890 d9a078', 'b5542b 6a3a20 8a8a88', 'brd sht', 'dwarf'], orc: ['kt', 'tn', 'bone', 'axe club', '7f9f5a 6b8a4c 8f9a6a', '1a1f18', 'moh top bld', 'bone'], beast: ['tn', 'tn', '', 'spear dagger', 'e5b98e c9946a', 'a8683a 5a4a44 e5d8c0', 'wld pny', 'bone'], dragon: ['pl', 'dr', '', 'great glaive', 'd9a08a c07f72 a86a6a', '2a1820 e5e0d8 8a2a2a', 'lng wld', ''] };
 const JW = { mage: 'staff', priest: 'staff', scholar: 'book', smith: 'hammer', hunter: 'bow', farmer: 'fork', herder: 'crook', merchant: '', artist: '', sailor: 'dagger', child: '' }, EYES = ['#5a8ac8', '#6a9a5a', '#8a5a2e', '#5a3a24', '#9a7ac0', '#b08a3a'];

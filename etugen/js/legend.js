@@ -203,7 +203,7 @@ function stepArc(A) {
   A.log.push([G.t, m]); A.s++; if (e || A.s >= D.s.length) A.end = G.t; else A.t = G.t + D.s[A.s][0] * TPY + ri(0, 20); log('saga', `«${A.n}»: ${m}`, { ...(sp || {}), s: who, big: 1 }); if (at) effect('glow', sp.x, sp.y, '#ffe9a3');
 }
 function sagas() {
-  for (let i = 1; i <= LG.length; i++) if (!G.lg[i] && G.t - G.lg0 >= LG[i - 1].w * TPY && chance(.3)) { const s = incarnate(i), l = LG[i - 1]; if (s) { log('saga', `Шинэ домог амилав: ${full(s)}, ${l.q} (${nat(s.k).short}). ${l.d}`, { ...pos(s), s: s.id, big: 1 }); effect('glow', s.x, s.y, ELEM[s.el].c); return; } }
+  for (let i = 1; i <= LG.length; i++) if (!G.lg[i] && G.t - G.lg0 >= LG[i - 1].w * TPY && chance(.3)) { const s = incarnate(i), l = LG[i - 1]; if (s) { log('saga', `${l.g ? 'Тэнгэрээс бурхан буулаа' : 'Шинэ домог амилав'}: ${full(s)}, ${l.q} (${nat(s.k).short}). ${l.d}`, { ...pos(s), s: s.id, big: 1 }); effect('glow', s.x, s.y, ELEM[s.el].c); return; } }
   for (const k in ARC) { const D = ARC[k]; if (!D.c || G.arcs.some(a => a.k === k)) continue; const o = D.c.map(n => G.lg[LI[n]]), main = o.slice(0, Math.min(2, o.length)); if (main.every(Boolean) && G.t >= Math.max(G.lg0, ...main.map(q => q.b > 0 ? q.b + 0 : 0), ...D.c.slice(0, 2).map(n => G.lg0 + LG[LI[n] - 1].w * TPY)) + D.at * TPY) { if (main.every(q => alive(q.id))) openArc(k, o.map(q => q?.id || 0)); else if (!G.skip?.[k]) (G.skip ||= {})[k] = 1; } }
   for (const A of G.arcs) if (!A.end && G.t >= A.t) stepArc(A);
 }
