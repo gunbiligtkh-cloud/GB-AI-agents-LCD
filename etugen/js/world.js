@@ -42,8 +42,8 @@ function terrain(x, y) {
   const vd = Math.hypot(x - VOL.x, y - VOL.y); if (vd < 62) { e = Math.max(e, .1) + ((1 - vd / 62) ** 1.5) * 1.5; if (vd < 10) e -= (1 - vd / 10) * .7; }
   const tr = Math.hypot(x - CX, y - CY); if (tr < 60) e += (.3 - e) * (1 - tr / 60);
   const ab = Math.hypot(x - ABYSS.x, y - ABYSS.y); if (ab < 70) e = Math.min(e, -1 - (1 - ab / 70) * .6);
-  let rv = 0, lava = 0; const rd = RIV[clamp(y / 2 | 0, 0, RH - 1) * RW + clamp(x / 2 | 0, 0, RW - 1)];
-  for (const d of G.edits) { const q = Math.hypot(x - d.x, y - d.y) / d.r; if (q < 1) { e += d.v * (1 - q * q); if (d.lava && q < .42) lava = 1; if (d.lava && q < .16) e -= (1 - q / .16) * .6; } }
+  let rv = 0, lava = 0, pb = 0; const rd = RIV[clamp(y / 2 | 0, 0, RH - 1) * RW + clamp(x / 2 | 0, 0, RW - 1)];
+  for (const d of G.edits) { if (x - d.x > d.r || d.x - x > d.r || y - d.y > d.r || d.y - y > d.r) continue; const q = Math.hypot(x - d.x, y - d.y) / d.r; if (q < 1) { if (d.b && q < .8 + (noise(x / 7, y / 7) - .5) * .4) pb = d.b; e += d.v * (1 - q * q); if (d.lava && q < .42) lava = 1; if (d.lava && q < .16) e -= (1 - q / .16) * .6; } }
   const es = e - G.sea; if (rd < 3.4 && es > 0) { if (rd < 1) rv = 1; e -= (1 - rd / 3.4) * Math.min(.2, es * .7); }
   // уур амьсгал
   const L = LANDS[arm], li = isle ? 0 : clamp(near * 2.5 + .6), t = clamp((y - 50) / (H - 170) + L.dt * li + (fbm(x / 110 + 30, y / 110, 2) - .5) * .24 - Math.max(0, e - .4) * .3), m = fbm(x / 80 + 70, y / 80 + 20, 3) + L.dm * li + (isle ? .1 : 0);
@@ -51,7 +51,7 @@ function terrain(x, y) {
   if ((lava || vd < 26) && e > .2) b = 13; else if (e > .84) b = 12; else if (ez < .055 && t > .2) b = 2; else if (tr < 122 && arm === 5) b = 14; else if (t < .17) b = 3; else if (t < .25) b = 4;
   else if (Math.hypot(x - R.sakura.x, y - R.sakura.y) < 150 && arm === 8) b = m > .42 ? 15 : 7; else if (Math.hypot(x - R.steppe.x, y - R.steppe.y) < 125 && m < .74) b = 6; else if (t < .38) b = m > .46 ? 5 : m > .36 ? 7 : 6;
   else if (t < .68) b = m > .58 ? 8 : m > .35 ? 7 : m > .2 ? 6 : 11; else b = m > .55 ? 9 : m > .43 ? 7 : m > .28 ? 11 : 10;
-  out.e = e; out.t = t; out.m = m; out.lb = b; out.b = es < 0 ? (es < -.28 ? 0 : 1) : b; out.rv = rv; out.arm = arm; return out;
+  if (pb && b !== 13 && b !== 12) b = pb; out.e = e; out.t = t; out.m = m; out.lb = b; out.b = es < 0 ? (es < -.28 ? 0 : 1) : b; out.rv = rv; out.arm = arm; return out;
 }
 
 const CS = 8, GW = W / CS, GH = H / CS;

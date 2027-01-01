@@ -15,7 +15,7 @@ function techMul(s, mine, theirs) {
   let m = 1; const t = s.tq; if (t) { t.u++; if (t.l < 5 && t.u > t.l * 6) { t.l++; t.u = 0; rem(s, `«${t.n}» ${t.l}-р шатанд хүрлээ.`, 6); } m = { strike: 1.18, summon: 1.12, speed: 1.1, shield: 1.06, heal: 1.04, leech: 1.05, illusion: mine < theirs ? 1.38 : 1.04, fate: chance(.2) ? 2 : 1 }[t.k] * (1 + (t.l - 1) * .05); }
   s._d = 0; if (s.dm && chance(.55)) { m *= 1.5; s._d = 1; effect('domain', s.x, s.y, ELEM[s.el].c); } return m;
 }
-const saveMul = s => (s.tq ? { shield: .5, speed: .6, heal: .7 }[s.tq.k] || 1 : 1) * (has(s, 'lucky') ? .6 : 1);
+const saveMul = s => R.step ? .8 : fated(s) ? 0 : (s.tq ? { shield: .5, speed: .6, heal: .7 }[s.tq.k] || 1 : 1) * (has(s, 'lucky') ? .6 : 1) * (s.lg ? .55 : 1);
 const techStr = s => s._d ? ` (талбар «${s.dm}»)` : s.tq ? ` («${s.tq.n}»)` : '';
 function duel(a, b, lethal) {
   let pa = powOf(a), pb = powOf(b); const ma = techMul(a, pa, pb), mb = techMul(b, pb, pa); pa *= ma; pb *= mb; if (ELEM[a.el]?.beats === b.el) pa *= 1.25; if (ELEM[b.el]?.beats === a.el) pb *= 1.25;
@@ -142,12 +142,12 @@ function deepGovern(n, r, others, add, my) {
   if (f?.doc === 'war' && ru[4] > .4 && !G.law.noWar && G.t > (n.truce || 0) && !warsOf(n).length) { const ts = townsOf(n); for (const o of others) { if (!o.f || o.f === n.f || relN(n, o) > 30 || my < mil(o) * .75) continue; const oc = nearest(ts, townsOf(o)); if (oc && oc.d < 330) { if (chance(.12)) add(.62 + ru[4] * .5 - ru[2] * .3, `${o.short} «${faith(o.f)?.n}»-д мөргөдөг. Тэднийг гэгээрүүлэх үүрэгтэй`, () => declare(n, o, `Ариун дайн, «${f.n}»`)); break; } } }
   if (f && ru[4] > .45) { const h = G.souls.find(s => !s.dead && s.k === n.id && has(s, 'heretic') && s !== r && !s.crew); if (h) { if (ru[2] < .6 && !G.law.noKill) add(.3 + ru[4] * .4, `${full(h)} ард түмнийг эргэлзүүлж байна. Тэрс үзлийг таслан зогсооно`, () => { const t = town(h.home); log('faith', `${n.short}: тэрс үзэлтэн ${acc(full(h))} шүүж цаазаллаа. Тэр: «${pick(['Тэнгэр хоосон', 'Тэр биднийг тоглоом гэж хардаг', 'Асуулт гал авалцдаггүй'])}»`, { ...pos(h), n: n.id, big: 1 }); kill(h, 'тэрс үзлийн төлөө цаазлагдсан', r); if (t && chance(.55)) schism(t, h, `${gen(h.n)} үхэл`); }); else add(.3 + ru[2] * .3, `${gen(h.n)} үгийг сонсох нь ичгүүр биш. Маргаан зохион байгуулъя`, () => { h.fame += 15; r.p[4] = clamp(r.p[4] - .08); n.stab += 4; log('faith', `${n.short}: ${titleOf(r)}${r.n}, тэрс үзэлтэн ${h.n} нар нийтийн өмнө мэтгэлцэв`, { ...pos(h), s: h.id }); }); } }
 }
-function deepMonth() { religion(); navy(); }
+function deepMonth() { sagas(); religion(); navy(); }
 function rivals() {
   for (const n of alivNats()) { if (!chance(.05)) continue; const hs = [...R.houses].filter(([h, m]) => m.length > 2 && m[0].k === n.id).sort((a, b) => G.houses[b[0]].pr - G.houses[a[0]].pr).slice(0, 5); if (hs.length < 2) continue; const a = hs[0], b = pick(hs.slice(1)), why = pick([`${gen(a[0])} айл ширээг дэндүү удаан эзэллээ`, 'Сүй тавьсан хурим цуцлагдав', 'Найран дээр хордсон дарс', 'Булшны газрын маргаан', 'Өвийн сэлэм хулгайлагдсан', 'Өвөг дээдсийн мартагдсан өр']); feud(a[0], b[0], ri(20, 62)); hlog(a[0], `${b[0]} айлтай муудалцав: ${why}`); hlog(b[0], `${a[0]} айлтай муудалцав: ${why}`); }
 }
 function deepYear() {
-  houses(); rivals(); if (chance(.3)) { const c = G.souls.filter(s => !s.dead && s.job !== 'child' && s.job !== 'ruler' && s.p[3] > .62 && s.p[4] < .4 && !has(s, 'heretic')); if (c.length) { const s = pick(c); gain(s, 'heretic'); s.goal = 'defy'; s.fame += 8; rem(s, 'Бүтээгч байдаг бол яагаад чимээгүй байдаг юм? Байгаа бол түүнд бид хэрэгтэй юү?', -5); log('faith', `${full(s)} (${nat(s.k).short}) Бүтээгчийг эсэргүүцэн номлож эхэллээ`, { ...pos(s), s: s.id }); } }
+  houses(); rivals(); sagaYear(); if (chance(.3)) { const c = G.souls.filter(s => !s.dead && s.job !== 'child' && s.job !== 'ruler' && s.p[3] > .62 && s.p[4] < .4 && !has(s, 'heretic')); if (c.length) { const s = pick(c); gain(s, 'heretic'); s.goal = 'defy'; s.fame += 8; rem(s, 'Бүтээгч байдаг бол яагаад чимээгүй байдаг юм? Байгаа бол түүнд бид хэрэгтэй юү?', -5); log('faith', `${full(s)} (${nat(s.k).short}) Бүтээгчийг эсэргүүцэн номлож эхэллээ`, { ...pos(s), s: s.id }); } }
   if (chance(.1)) { const t = pick(G.towns.filter(t => t.f && t.fp > 55 && t.sor > 25)); if (t) { const s = (R.byHome.get(t.id) || []).filter(s => s.p[4] > .6)[0]; if (s) schism(t, s, 'уй гашуу ба хоосон залбирал'); } }
   for (const s of G.souls) if (!s.dead && s.job !== 'child') { if (!s.tq) awaken(s); if (!s.dm) domain(s); if (s.tq?.k === 'heal') { const t = town(s.home); if (t) t.sor = Math.max(0, t.sor - 2); } }
 }
@@ -155,7 +155,7 @@ function deepYear() {
 function upgrade() {
   const first = !G.houses; G.houses ||= {}; G.faiths ||= []; G.crews ||= []; G.storms ||= []; G.hall ||= []; G.fav ||= []; R.houses = new Map();
   if (first) { for (const [n, c, d, t, cs] of OLD) { const hs = cs.map(k => G.towns.filter(q => q.c === k)).flat(); if (!hs.length) continue; const f = mkFaith(n, c, d, t, { old: 1, holy: hs[0].id }); for (const q of hs) { q.f = f.id; q.fp = 50 + ri(0, 25); } } for (const s of G.souls) if (!s.dead) { innate(s); if (s.job !== 'child') awaken(s); } scatterKeys(); religion(); }
-  houses();
+  legends(); houses(); playInit();
 }
 for (const k in GOD) { const f = GOD[k].f; GOD[k].f = (x, y) => { f(x, y); miracle(k, x, y); }; }
 Object.assign(GOD, {

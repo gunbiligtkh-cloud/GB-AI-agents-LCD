@@ -25,12 +25,13 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,31vw,41
 #toast{position:absolute;left:12px;right:12px;top:12px;display:grid;gap:5px;justify-items:start;pointer-events:none}
 #toast div{background:#071f40e0;padding:6px 12px;border-radius:6px;max-width:520px;font-size:15px;animation:in .3s}
 @keyframes in{from{opacity:0;transform:translateY(-6px)}}
+#toast .saga{background:var(--gold);color:#2c2108;font:400 19px/1.3 "Yeseva One",Georgia,serif;padding:10px 16px;max-width:620px}
 #armed{position:absolute;bottom:72px;left:12px;background:var(--hot);color:#2a0b04;border-radius:6px;padding:4px 4px 4px 14px;display:flex;align-items:center;gap:12px;font-weight:700}
 #armed button{background:#2a0b04;color:#fff}
 #load{position:absolute;inset:0;display:grid;place-items:center;background:#1a4f8c;font:400 24px "Yeseva One",Georgia,serif;text-align:center;padding:20px}
 aside{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
 #tabs{display:flex;background:var(--deep);overflow-x:auto;scrollbar-width:none}
-#tabs button{flex:1 0 auto;border-radius:0;background:none;padding:6px 10px}
+#tabs button{flex:1 0 auto;border-radius:0;background:none;padding:6px 7px}
 #tabs button[aria-selected=true]{background:var(--bg);color:var(--gold)}
 #body{flex:1;overflow-y:auto;padding:14px 16px 28px;outline:0;scrollbar-color:var(--line) transparent}
 #body h2{font-size:25px;margin-bottom:4px}#body h3{font-size:18px;margin:20px 0 6px;color:var(--gold)}
@@ -39,7 +40,7 @@ p{margin:6px 0}.dim{color:var(--dim)}small{font-size:14px;color:var(--dim)}
 .row>select,.row>input{flex:1 1 120px}
 input:not([type=range],[type=checkbox]),select,textarea{background:var(--deep);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 10px;font-size:16px;width:100%}
 input[type=range]{width:100%;accent-color:var(--hot);height:30px;margin:0}
-.chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}.chips button{flex:none;min-height:44px;padding:4px 11px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.chips button{flex:none;min-height:44px;padding:4px 11px}
 .ev{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid #15406f;width:100%;text-align:start;background:none;border-radius:0;min-height:0;line-height:1.35}
 .ev b{font:400 16px "Yeseva One",Georgia,serif;text-align:end;color:var(--c)}
 .ev.big span{font-weight:700}
@@ -59,7 +60,13 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}dt{col
 label{display:block;margin:10px 0 2px}.ck{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}.ck input{width:22px;height:22px;accent-color:var(--hot);flex:none}
 .chat div{padding:8px 12px;margin:6px 0;border-radius:10px;background:var(--up);width:fit-content;max-width:92%}.chat .me{background:var(--gold);color:#2c2108;margin-left:auto}
 svg.cr{width:30px;height:36px;display:block}h2 svg.cr{display:inline-block;width:40px;height:48px;vertical-align:middle;margin-right:10px}
-.tags{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.tags span{line-height:1.25}.tags b{display:block;color:var(--gold)}
+.it i.pt{width:54px;height:54px;border-radius:50%;clip-path:none;background:var(--c) center/cover;box-shadow:inset 0 0 0 2px #071f4055}
+#pvh{position:relative;margin:8px 0;border-radius:10px;overflow:hidden;background:linear-gradient(#1c5088,#0f3763 72%,#0a284b 72%)}#pv{display:block;width:100%;height:330px;touch-action:pan-y;cursor:grab}#pvh button{position:absolute;right:8px;bottom:8px;background:#071f40d9}
+#toast .saga{display:flex;gap:12px;align-items:center}#toast .saga i{flex:none;width:64px;height:64px;border-radius:50%;background:#cbb36a center/cover}
+.sg .fc{display:flex;gap:4px;margin-top:8px}.sg .fc i{width:46px;height:46px;border-radius:50%;background:var(--bg) center/cover}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:7px;box-shadow:0 0 0 2px #071f4066}button:disabled{opacity:.45;cursor:default}button.sg{min-height:44px}.sg .a{color:var(--gold)}.it>button{min-width:64px}#m-p,#m-s,#dr{margin:4px 0}
+.sg{display:block;width:100%;text-align:start;background:var(--up);border-radius:8px;padding:12px 14px;margin:8px 0;line-height:1.35}.sg b{font:400 19px/1.2 "Yeseva One",Georgia,serif;display:block;color:var(--gold);margin-bottom:4px}.sg small{display:block;margin-top:6px}
+.now{font-size:17px}.tags{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.tags span{line-height:1.25}.tags b{display:block;color:var(--gold)}
 .tech{border-top:2px solid var(--c);border-bottom:2px solid var(--c);padding:10px 0;margin:12px 0}.tech b{font:400 20px/1.2 "Yeseva One",Georgia,serif;display:block;color:var(--c)}
 .tree{display:grid;gap:14px;text-align:center}.tree div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;position:relative}.tree div+div::before{content:"";position:absolute;top:-12px;left:50%;height:10px;border-left:2px solid var(--line)}.tree .me{color:var(--gold);font-weight:700}
 #graph{width:100%;height:110px;display:block}
