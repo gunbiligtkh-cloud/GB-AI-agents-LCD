@@ -1,0 +1,61 @@
+:root{color-scheme:dark;--bg:#06303a;--deep:#04232b;--up:#0d4652;--line:#1c5f6b;--ink:#f6eddb;--dim:#a9c6c4;--hot:#ff6b4a;--gold:#ffe9a3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Alegreya Sans","Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--up);border:0;border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:hover{background:var(--line)}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--hot);color:#2a0b04;font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+header{display:flex;align-items:center;gap:6px 18px;padding:6px 16px;background:var(--deep);flex-wrap:wrap}
+header h1{font-size:28px;color:var(--ink)}
+#date{margin:0;color:var(--dim);flex:1;white-space:nowrap}
+#date b{color:var(--gold);font-weight:700}
+#speed{display:flex;gap:4px}#speed button{padding:4px 12px;min-width:46px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,31vw,410px);min-height:0}
+#stage{position:relative;overflow:hidden;background:#094259}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#map.arm{cursor:crosshair}
+#zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:4px}
+#zoom button{background:#04232bd9;min-width:44px;padding:4px 10px}#zoom button[aria-pressed=true]{background:var(--hot)}
+#toast{position:absolute;left:12px;right:12px;top:12px;display:grid;gap:5px;justify-items:start;pointer-events:none}
+#toast div{background:#04232be0;padding:6px 12px;border-radius:6px;max-width:520px;font-size:15px;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+#armed{position:absolute;bottom:12px;right:12px;background:var(--hot);color:#2a0b04;border-radius:6px;padding:4px 4px 4px 14px;display:flex;align-items:center;gap:12px;font-weight:700}
+#armed button{background:#2a0b04;color:#fff}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#094259;font:400 24px "Yeseva One",Georgia,serif;text-align:center;padding:20px}
+aside{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+#tabs{display:flex;background:var(--deep);overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:1 0 auto;border-radius:0;background:none;padding:6px 10px}
+#tabs button[aria-selected=true]{background:var(--bg);color:var(--gold)}
+#body{flex:1;overflow-y:auto;padding:14px 16px 28px;outline:0;scrollbar-color:var(--line) transparent}
+#body h2{font-size:25px;margin-bottom:4px}#body h3{font-size:18px;margin:20px 0 6px;color:var(--gold)}
+p{margin:6px 0}.dim{color:var(--dim)}small{font-size:14px;color:var(--dim)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.row>select,.row>input{flex:1 1 120px}
+input:not([type=range],[type=checkbox]),select,textarea{background:var(--deep);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 10px;font-size:16px;width:100%}
+input[type=range]{width:100%;accent-color:var(--hot);height:30px;margin:0}
+.chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}.chips button{flex:none;min-height:44px;padding:4px 11px}
+.ev{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid #0d4652;width:100%;text-align:start;background:none;border-radius:0;min-height:0;line-height:1.35}
+.ev b{font:400 16px "Yeseva One",Georgia,serif;text-align:end;color:var(--c)}
+.ev.big span{font-weight:700}
+.it{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;width:100%;text-align:start;background:none;border-bottom:1px solid #0d4652;border-radius:0;padding:8px 4px}
+.it i{width:26px;height:34px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.it i.o{clip-path:circle(13px)}.it b{font-weight:700}.it small{display:block;line-height:1.25}.it em{font-style:normal;text-align:end;color:var(--gold)}
+.a{background:none;color:var(--gold);padding:0;min-height:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ffe9a366;display:inline;text-align:start}
+.a:hover{background:none;text-decoration-color:currentColor}
+.th{background:var(--up);padding:12px 14px;border-radius:10px 10px 10px 0;margin:12px 0}
+.th q{font:400 18px/1.3 "Yeseva One",Georgia,serif;quotes:"«" "»"}
+.bar{display:grid;grid-template-columns:118px 1fr 34px;gap:8px;align-items:center;font-size:15px;line-height:1.5}
+.bar u{height:8px;background:var(--deep);border-radius:4px;overflow:hidden}.bar u s{display:block;height:100%;background:var(--c,var(--hot));border-radius:4px}.bar em{font-style:normal;text-align:end;color:var(--dim)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}dt{color:var(--dim)}dd{margin:0}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
+.tools button{display:grid;grid-template-columns:30px 1fr;gap:0 8px;align-items:center;text-align:start;padding:8px 10px;line-height:1.2}
+.tools svg{grid-row:span 2;width:30px;height:30px}.tools small{font-size:13px}.tools button[aria-pressed=true] small{color:#2a0b04}
+label{display:block;margin:10px 0 2px}.ck{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}.ck input{width:22px;height:22px;accent-color:var(--hot);flex:none}
+.chat div{padding:8px 12px;margin:6px 0;border-radius:10px;background:var(--up);width:fit-content;max-width:92%}.chat .me{background:var(--gold);color:#2c2108;margin-left:auto}
+#graph{width:100%;height:110px;display:block}
+@media(max-width:640px){main{grid-template-columns:none;grid-template-rows:52% 48%}header{padding:4px 12px;gap:4px 10px}header h1{font-size:22px}#date{font-size:14px}#speed{width:100%}#speed button{flex:1;padding:2px}#toast div{font-size:14px}#toast div:nth-child(n+3){display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

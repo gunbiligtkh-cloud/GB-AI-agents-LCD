@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Этүгэн ертөнц</title>
+<meta name="claude:search" content="Этүгэн: a god game and fantasy world simulator in Mongolian. A five-pointed continent holds 13 human kingdoms plus elves, dwarves, orcs, beastfolk and dragonkin, each with its own culture. Hundreds of named people think, love, plot, fight wars and age on their own while you watch, read their thoughts and act as the Creator with miracles, disasters and world laws. Illustrated map on a deep teal sea. Similar to WorldBox, Dwarf Fortress legends, Crusader Kings or a civilization sandbox.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Yeseva+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Этүгэн</h1>
+  <p id="date">Ертөнц бүтэж байна</p>
+  <div id="speed" role="group" aria-label="Цаг хугацааны хурд"></div>
+  <claude-share></claude-share>
+</header>
+<main>
+  <section id="stage">
+    <canvas id="map" tabindex="0" aria-label="Таван хошуут тивийн газрын зураг. Чирж хөдөлгөх, дугуйгаар томруулах, дарж сонгох"></canvas>
+    <div id="zoom"><button id="zi" aria-label="Томруулах">+</button><button id="zo" aria-label="Жижигрүүлэх">−</button><button id="zf" aria-label="Бүх газрын зураг">Бүгд</button><button id="zt" aria-pressed="true" aria-label="Улсын хил">Хил</button></div>
+    <div id="toast" role="status"></div>
+    <div id="armed" hidden><span></span><button id="disarm">Болих</button></div>
+    <div id="load"><b>Таван хошуу далайгаас өндийж байна…</b></div>
+  </section>
+  <aside>
+    <nav id="tabs" role="tablist"></nav>
+    <div id="body" tabindex="-1"></div>
+  </aside>
+</main>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
